@@ -11,7 +11,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Merge a QLoRA adapter into its base model for export.")
-    parser.add_argument("--base", default="Qwen/Qwen3-8B")
+    parser.add_argument("--base", default="Qwen/Qwen3-4B-Instruct-2507")
     parser.add_argument("--adapter", default="models/qwen-chan-lora")
     parser.add_argument("--out", default="models/qwen-chan-merged")
     args = parser.parse_args()
