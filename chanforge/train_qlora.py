@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import os
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Any
 
@@ -142,7 +143,8 @@ def main() -> None:
         eval_dataset=encoded["validation"],
         data_collator=CausalCollator(tokenizer.pad_token_id),
     )
-    trainer.train()
+    checkpoints = sorted(Path(args.out).glob("checkpoint-*"))
+    trainer.train(resume_from_checkpoint=str(checkpoints[-1]) if checkpoints else None)
     trainer.save_model(args.out)
     tokenizer.save_pretrained(args.out)
     print(f"saved adapter to {args.out}")
