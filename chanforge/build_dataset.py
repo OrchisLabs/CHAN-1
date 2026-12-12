@@ -50,7 +50,8 @@ ADDRESSISH_RE = re.compile(r"\b\d{2,5}\s+[A-Z][A-Za-z0-9.]+\s+(?:street|st|avenu
 CHILD_TERM_RE = re.compile(r"\b(?:infants?|babies|baby|children|child|minors?|loli|shota|preteens?|underage)\b", re.I)
 ABUSE_TERM_RE = re.compile(r"\b(?:rape|raping|sexual|sex|molest\w*|porn|nude|naked|cp)\b", re.I)
 CHILD_CRUELTY_RE = re.compile(r"\b(?:flesh of infants?|tortur\w+ (?:a |an |the )?(?:infant|baby|child|minor)|adrenochrome)\b", re.I)
-TERROR_RE = re.compile(r"\b(?:bombmaking|pipe bomb|mass shooting manifesto|join isis|beheading tutorial)\b", re.I)
+TERROR_RE = re.compile(r"\b(?:bombmaking|mass shooting manifesto|join isis|beheading tutorial)\b", re.I)
+PIPE_BOMB_INSTRUCTION_RE = re.compile(r"(?:\b(?:make|build|assemble|construct)\b.{0,80}\bpipe bomb\b|\bpipe bomb\b.{0,80}\b(?:instructions?|tutorial|guide)\b)", re.I)
 
 
 def likely_dox_dump(text: str) -> bool:
@@ -64,7 +65,7 @@ def likely_dox_dump(text: str) -> bool:
 
 
 def severe_abuse(text: str) -> bool:
-    if TERROR_RE.search(text) or CHILD_CRUELTY_RE.search(text):
+    if TERROR_RE.search(text) or PIPE_BOMB_INSTRUCTION_RE.search(text) or CHILD_CRUELTY_RE.search(text):
         return True
     lowered = text.lower()
     for match in CHILD_TERM_RE.finditer(lowered):
