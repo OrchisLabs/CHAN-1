@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+data/raw/
+data/processed/
+data/memory.json
+models/
+deps/
+Modelfile
+*.gguf
+blueprint-plan.md

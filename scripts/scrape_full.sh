@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Live catalog only by default. Add --include-archive yourself if you really want days of API crawling.
+python3 -m chanforge.scrape_4chan \
+  --max-threads-per-board "${FOURCHAN_THREADS_PER_BOARD:-1000}" \
+  --out data/raw/4chan.jsonl
+
+python3 -m chanforge.scrape_mediawiki \
+  --api https://soysylum.org/api.php \
+  --max-pages 0 \
+  --out data/raw/mediawiki.jsonl
+
+python3 -m chanforge.ingest_soyjakwiki_hf --out data/raw/soyjakwiki.jsonl
+
+python3 -m chanforge.mine_github \
+  --max-repos-per-query "${GITHUB_REPOS_PER_QUERY:-5}" \
+  --max-files-per-repo "${GITHUB_FILES_PER_REPO:-80}" \
+  --out data/raw/github_code.jsonl
+
+python3 -m chanforge.mine_github \
+  --no-search \
+  --seed-repo FunkinCrew/Funkin \
+  --seed-repo rustdesk/rustdesk \
+  --seed-repo louislam/uptime-kuma \
+  --seed-repo iina/iina \
+  --max-files-per-repo "${GITHUB_FILES_PER_REPO:-80}" \
+  --out data/raw/github_code_extra.jsonl
+
+if [ -d /home/ubuntu/repos/MusicOS ]; then
+  python3 -m chanforge.scan_local_code /home/ubuntu/repos/MusicOS \
+    --repo-name HenryTheAddict/MusicOS \
+    --max-files 200 \
+    --out data/raw/local_musicos_code.jsonl
+fi
+
+python3 -m chanforge.ingest_hf_sft \
+  --dataset teknium/OpenHermes-2.5 \
+  --schema openhermes \
+  --max-rows "${OPENHERMES_ROWS:-25000}" \
+  --out data/raw/openhermes_sft.jsonl
+
+python3 -m chanforge.ingest_hf_sft \
+  --dataset glaiveai/glaive-function-calling-v2 \
+  --schema glaive \
+  --max-rows "${GLAIVE_ROWS:-10000}" \
+  --out data/raw/glaive_sft.jsonl
+
+python3 -m chanforge.rag_index
+python3 -m chanforge.build_dataset \
+  --max-thread-examples 20000 \
+  --max-per-thread 10 \
+  --max-wiki-examples 2500 \
+  --max-code-examples 3000 \
+  --extra-sft data/raw/openhermes_sft.jsonl \
+  --extra-sft data/raw/glaive_sft.jsonl
+python3 -m chanforge.validate_dataset data/processed/sft_train.jsonl data/processed/sft_validation.jsonl | tee data/processed/dataset_validation.json

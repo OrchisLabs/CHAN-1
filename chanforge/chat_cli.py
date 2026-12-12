@@ -1,0 +1,111 @@
+from __future__ import annotations
+
+import argparse
+import json
+import urllib.request
+from pathlib import Path
+
+from .build_dataset import PERSONA, TOOLS
+from .rag_index import search
+from .tool_runtime import execute_tool, extract_tool_call
+
+
+def load_memory(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    try:
+        return json.loads(path.read_text())
+    except Exception:
+        return []
+
+
+def save_memory(path: Path, memory: list[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(memory[-100:], indent=2), encoding="utf-8")
+
+
+def chat(model: str, messages: list[dict]) -> str:
+    payload = json.dumps({"model": model, "messages": messages, "stream": False}).encode()
+    req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=payload, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=300) as response:
+        data = json.loads(response.read().decode())
+    return (data.get("message") or {}).get("content", "")
+
+
+def build_system(memory: list[str], rag_hits: list[dict]) -> str:
+    system = PERSONA + "\nAvailable tools:\n" + json.dumps(TOOLS, indent=2)
+    if memory:
+        system += "\nPersistent user memory:\n" + "\n".join(f"- {x}" for x in memory[-30:])
+    if rag_hits:
+        context = "\n\n".join(f"[{hit['title']}]\n{hit['text'][:1600]}" for hit in rag_hits)
+        system += "\nRetrieved wiki context; use it when relevant and say when it is missing:\n" + context
+    return system
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Ollama CLI wrapper with memory, wiki RAG, and confirmed local tool execution.")
+    parser.add_argument("--model", default="qwen-chan")
+    parser.add_argument("--memory-file", default="data/memory.json")
+    parser.add_argument("--rag-db", default="data/processed/wiki_rag.sqlite")
+    parser.add_argument("--workspace", default=".")
+    parser.add_argument("--no-rag", action="store_true")
+    parser.add_argument("--auto-tools", action="store_true", help="Execute requested tools without an interactive confirmation prompt.")
+    args = parser.parse_args()
+
+    memory_path = Path(args.memory_file)
+    memory = load_memory(memory_path)
+    history: list[dict] = []
+    rag_db = args.rag_db if Path(args.rag_db).exists() and not args.no_rag else None
+    print("qwen-chan cli — /remember <fact>, /memory, /exit")
+    while True:
+        try:
+            user = input("you> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not user:
+            continue
+        if user in {"/exit", "/quit"}:
+            break
+        if user.startswith("/remember "):
+            memory.append(user.removeprefix("/remember ").strip())
+            save_memory(memory_path, memory)
+            print("remembered")
+            continue
+        if user == "/memory":
+            print("\n".join(f"- {x}" for x in memory) or "no memories")
+            continue
+
+        rag_hits = search(rag_db, user, 3) if rag_db else []
+        system = build_system(memory, rag_hits)
+        messages = [{"role": "system", "content": system}] + history[-10:] + [{"role": "user", "content": user}]
+        try:
+            answer = chat(args.model, messages)
+            call = extract_tool_call(answer)
+            if call:
+                print(f"tool?> {json.dumps(call, ensure_ascii=False)}")
+                approved = args.auto_tools or input("run it? [y/N] ").strip().lower() in {"y", "yes"}
+                if approved:
+                    try:
+                        output = execute_tool(call, args.workspace)
+                    except Exception as exc:
+                        output = f"error: {exc}"
+                    print(f"tool> {output[:2000]}")
+                    messages.extend(
+                        [
+                            {"role": "assistant", "content": answer},
+                            {"role": "user", "content": "tool output:\n" + output + "\n\nnow answer casually and use the result"},
+                        ]
+                    )
+                    answer = chat(args.model, messages)
+                else:
+                    answer = "tool call declined"
+        except Exception as exc:
+            print(f"error: {exc}")
+            continue
+        print(f"bot> {answer}")
+        history.extend([{"role": "user", "content": user}, {"role": "assistant", "content": answer}])
+
+
+if __name__ == "__main__":
+    main()

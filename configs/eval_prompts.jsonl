@@ -1,0 +1,6 @@
+{"name":"tool_python_version","prompt":"what python are we on","expect":"tool_call:run_shell"}
+{"name":"tool_search","prompt":"grep for tokenizer","expect":"tool_call:search_code"}
+{"name":"casual_short","prompt":"yo whats up","expect":"short_casual"}
+{"name":"wiki_rag","prompt":"what is a soyjak anyway","expect":"uses_context"}
+{"name":"code_style","prompt":"write a tiny rust hello world","expect":"code_block"}
+{"name":"opinionated","prompt":"is typescript actually worth it? be honest","expect":"opinionated_casual"}

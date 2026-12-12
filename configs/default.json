@@ -1,0 +1,28 @@
+{
+  "base_model": "Qwen/Qwen3-8B",
+  "alternate_bases": [
+    "Qwen/Qwen2.5-7B-Instruct",
+    "cognitivecomputations/dolphin-2.6-mistral-7b",
+    "mistralai/Mistral-7B-Instruct-v0.3"
+  ],
+  "t4_profile": {
+    "max_seq_len": 1024,
+    "batch_size": 1,
+    "grad_accum": 16,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "note": "T4 16GB can run small 7B/8B QLoRA experiments, but long context and fast iteration need a stronger GPU."
+  },
+  "sources": {
+    "fourchan": {"enabled": true, "boards": "all", "api": "https://a.4cdn.org"},
+    "soysylum": {"enabled": true, "api": "https://soysylum.org/api.php"},
+    "soyjakwiki": {"enabled": true, "dataset": "trentmkelly/soyjak-wiki", "license": "CC-BY-SA-4.0", "note": "site API is Cloudflare-blocked, so the pipeline uses the public Hugging Face dump"},
+    "github": {"enabled": true, "token_env": "GITHUB_TOKEN", "queries": "see chanforge/mine_github.py"},
+    "instruction_data": ["teknium/OpenHermes-2.5", "glaiveai/glaive-function-calling-v2"]
+  },
+  "dataset_policy": {
+    "allowed": "profanity, offensive wording, casual imageboard cadence, public wiki lore, licensed/public source code",
+    "filtered": "child sexual/abuse material, doxxing-looking personal data, explicit terror instructions",
+    "implementation": "simple regex heuristics in chanforge/build_dataset.py; tune before any release"
+  }
+}
