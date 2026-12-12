@@ -43,17 +43,29 @@ def normalize_function_calls(text: str) -> str:
     return "".join(output)
 
 
+def weak_exact_echo(messages: list[dict]) -> bool:
+    if not messages or messages[-1].get("role") != "assistant":
+        return True
+    final = (messages[-1].get("content") or "").strip()
+    if len(final) < 2 or not any(ch.isalpha() for ch in final):
+        return True
+    if final.startswith(("http://", "https://")) and len(final) < 160:
+        return True
+    previous_user = next((turn.get("content") or "" for turn in reversed(messages[:-1]) if turn.get("role") == "user"), "")
+    return bool(previous_user.strip() and final == previous_user.strip())
+
+
 def convert_openhermes(row: dict) -> dict | None:
     messages = []
     system_prompt = row.get("system_prompt") or row.get("custom_instruction")
     if system_prompt:
         messages.append({"role": "system", "content": system_prompt})
     for turn in row.get("conversations") or []:
-        role = {"human": "user", "gpt": "assistant", "system": "system"}.get(turn.get("from"))
+        role = {"human": "user", "user": "user", "gpt": "assistant", "assistant": "assistant", "system": "system"}.get(turn.get("from"))
         value = turn.get("value")
         if role and value and not (role == "system" and system_prompt):
             messages.append({"role": role, "content": value})
-    if len(messages) < 2 or messages[-1]["role"] != "assistant":
+    if len(messages) < 2 or weak_exact_echo(messages):
         return None
     return {"id": stable_id("openhermes", row.get("id"), messages[-1]["content"]), "source": "openhermes", "messages": messages, "metadata": {"dataset": "teknium/OpenHermes-2.5"}}
 
@@ -119,6 +131,8 @@ def stream_rows(dataset: str, split: str, schema: str, max_rows: int | None) -> 
         converted = convert_row(row, schema)
         if converted:
             converted["metadata"]["source_dataset"] = dataset
+            if dataset == "AiAF/4chan-boards-sft-datasets":
+                converted["source"] = "4chan_archive_sft"
             yield converted
             count += 1
             if max_rows is not None and count >= max_rows:

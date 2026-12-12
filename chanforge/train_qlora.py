@@ -109,6 +109,7 @@ def main() -> None:
 
     dataset = load_dataset("json", data_files={"train": args.train, "validation": args.validation})
     encoded = dataset.map(lambda row: encode_example(tokenizer, row, args.max_seq_len), remove_columns=dataset["train"].column_names)
+    encoded = encoded.filter(lambda row: any(label != -100 for label in row["labels"]))
 
     training = TrainingArguments(
         output_dir=args.out,

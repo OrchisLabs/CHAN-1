@@ -35,16 +35,21 @@ if [ -d /home/ubuntu/repos/MusicOS ]; then
     --out data/raw/local_musicos_code.jsonl
 fi
 
+python3 -m chanforge.ingest_aiaf_4chan \
+  --rows-per-board "${AIAF_ROWS_PER_BOARD:-300}" \
+  --scan-limit-per-board "${AIAF_SCAN_LIMIT_PER_BOARD:-2500}" \
+  --out data/raw/4chan_archive_sft.jsonl
+
 python3 -m chanforge.ingest_hf_sft \
   --dataset teknium/OpenHermes-2.5 \
   --schema openhermes \
-  --max-rows "${OPENHERMES_ROWS:-25000}" \
+  --max-rows "${OPENHERMES_ROWS:-8000}" \
   --out data/raw/openhermes_sft.jsonl
 
 python3 -m chanforge.ingest_hf_sft \
   --dataset glaiveai/glaive-function-calling-v2 \
   --schema glaive \
-  --max-rows "${GLAIVE_ROWS:-10000}" \
+  --max-rows "${GLAIVE_ROWS:-3000}" \
   --out data/raw/glaive_sft.jsonl
 
 python3 -m chanforge.rag_index
@@ -53,6 +58,7 @@ python3 -m chanforge.build_dataset \
   --max-per-thread "${MAX_PER_THREAD:-10}" \
   --max-wiki-examples "${WIKI_EXAMPLES:-2500}" \
   --max-code-examples "${CODE_EXAMPLES:-3000}" \
+  --extra-sft data/raw/4chan_archive_sft.jsonl \
   --extra-sft data/raw/openhermes_sft.jsonl \
   --extra-sft data/raw/glaive_sft.jsonl
 python3 -m chanforge.validate_dataset data/processed/sft_train.jsonl data/processed/sft_validation.jsonl | tee data/processed/dataset_validation.json
