@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 from typing import Iterable
@@ -25,13 +26,26 @@ def normalize_function_calls(text: str) -> str:
         while json_start < len(text) and text[json_start].isspace():
             json_start += 1
         try:
-            call, used = decoder.raw_decode(text[json_start:])
+            end_marker = text.find("<|endoftext|>", json_start)
+            raw_call = text[json_start:end_marker].strip() if end_marker != -1 else text[json_start:].strip()
+            used = None
+            if raw_call:
+                try:
+                    call = json.loads(raw_call)
+                except json.JSONDecodeError:
+                    call = ast.literal_eval(raw_call)
+                used = (end_marker - json_start) if end_marker != -1 else len(raw_call)
+            else:
+                call, used = decoder.raw_decode(text[json_start:])
             args = call.get("arguments", {})
             if isinstance(args, str):
                 try:
                     args = json.loads(args)
                 except json.JSONDecodeError:
-                    args = {"input": args}
+                    try:
+                        args = ast.literal_eval(args)
+                    except (ValueError, SyntaxError):
+                        args = {"input": args}
             call["arguments"] = args
             replacement = "<tool_call>" + json.dumps(call, ensure_ascii=False) + "</tool_call>"
             output.append(text[cursor:start])
@@ -100,6 +114,22 @@ def convert_glaive(row: dict) -> dict | None:
     return {"id": stable_id("glaive", row.get("chat")), "source": "glaive_function_calling", "messages": messages, "metadata": {"dataset": "glaiveai/glaive-function-calling-v2"}}
 
 
+def expand_tool_call_examples(row: dict) -> Iterable[dict]:
+    messages = row.get("messages") or []
+    for index, turn in enumerate(messages):
+        if turn.get("role") != "assistant" or "<tool_call>" not in (turn.get("content") or ""):
+            continue
+        prefix = messages[: index + 1]
+        if len(prefix) < 2:
+            continue
+        yield {
+            **row,
+            "id": stable_id(row.get("id"), "tool_turn", index),
+            "messages": [dict(item) for item in prefix],
+            "metadata": {**row.get("metadata", {}), "tool_turn": index},
+        }
+
+
 def convert_row(row: dict, schema: str) -> dict | None:
     if schema == "openhermes":
         return convert_openhermes(row)
@@ -136,7 +166,13 @@ def stream_rows(dataset: str, split: str, schema: str, max_rows: int | None) -> 
             yield converted
             count += 1
             if max_rows is not None and count >= max_rows:
-                break
+                return
+            if converted.get("source") == "glaive_function_calling":
+                for output in expand_tool_call_examples(converted):
+                    yield output
+                    count += 1
+                    if max_rows is not None and count >= max_rows:
+                        return
 
 
 def main() -> None:
