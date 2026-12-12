@@ -1,5 +1,5 @@
 {
-  "base_model": "Qwen/Qwen3-8B",
+  "base_model": "Qwen/Qwen3-4B-Instruct-2507",
   "alternate_bases": [
     "Qwen/Qwen2.5-7B-Instruct",
     "cognitivecomputations/dolphin-2.6-mistral-7b",
@@ -7,11 +7,11 @@
   ],
   "t4_profile": {
     "max_seq_len": 1024,
-    "batch_size": 1,
-    "grad_accum": 16,
+    "batch_size": 2,
+    "grad_accum": 8,
     "lora_r": 16,
     "lora_alpha": 32,
-    "note": "T4 16GB can run small 7B/8B QLoRA experiments, but long context and fast iteration need a stronger GPU."
+    "note": "T4 16GB can run small 4B/8B QLoRA experiments, but long context and fast iteration need a stronger GPU."
   },
   "sources": {
     "fourchan": {

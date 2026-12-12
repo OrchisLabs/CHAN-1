@@ -49,10 +49,10 @@ python3 -m chanforge.ingest_hf_sft \
 
 python3 -m chanforge.rag_index
 python3 -m chanforge.build_dataset \
-  --max-thread-examples 20000 \
-  --max-per-thread 10 \
-  --max-wiki-examples 2500 \
-  --max-code-examples 3000 \
+  --max-thread-examples "${THREAD_EXAMPLES:-20000}" \
+  --max-per-thread "${MAX_PER_THREAD:-10}" \
+  --max-wiki-examples "${WIKI_EXAMPLES:-2500}" \
+  --max-code-examples "${CODE_EXAMPLES:-3000}" \
   --extra-sft data/raw/openhermes_sft.jsonl \
   --extra-sft data/raw/glaive_sft.jsonl
 python3 -m chanforge.validate_dataset data/processed/sft_train.jsonl data/processed/sft_validation.jsonl | tee data/processed/dataset_validation.json

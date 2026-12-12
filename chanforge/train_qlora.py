@@ -10,7 +10,7 @@ from datasets import load_dataset
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, Trainer, TrainingArguments
 
-DEFAULT_MODEL = "Qwen/Qwen3-8B"
+DEFAULT_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 
 
 def template_token_ids(tokenizer, messages: list[dict[str, str]], add_generation_prompt: bool) -> list[int]:
@@ -29,7 +29,7 @@ def encode_example(tokenizer, example: dict[str, Any], max_seq_len: int) -> dict
     full_ids = full_ids[:max_seq_len]
     prefix_len = min(len(prefix_ids), len(full_ids))
     labels = [-100] * prefix_len + full_ids[prefix_len:]
-    return {"input_ids": full_ids, "labels": labels, "attention_mask": [1] * len(full_ids)}
+    return {"input_ids": full_ids, "labels": labels, "attention_mask": [1] * len(full_ids), "length": len(full_ids)}
 
 
 @dataclass
@@ -131,6 +131,8 @@ def main() -> None:
         optim="adamw_torch" if args.no_4bit else "paged_adamw_8bit",
         report_to=[],
         remove_unused_columns=False,
+        group_by_length=True,
+        dataloader_num_workers=2,
     )
     trainer = Trainer(
         model=model,
