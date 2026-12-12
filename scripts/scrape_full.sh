@@ -49,7 +49,7 @@ python3 -m chanforge.ingest_hf_sft \
 python3 -m chanforge.ingest_hf_sft \
   --dataset glaiveai/glaive-function-calling-v2 \
   --schema glaive \
-  --max-rows "${GLAIVE_ROWS:-3000}" \
+  --max-rows "${GLAIVE_ROWS:-5000}" \
   --out data/raw/glaive_sft.jsonl
 
 python3 -m chanforge.rag_index
