@@ -14,15 +14,34 @@
     "note": "T4 16GB can run small 7B/8B QLoRA experiments, but long context and fast iteration need a stronger GPU."
   },
   "sources": {
-    "fourchan": {"enabled": true, "boards": "all", "api": "https://a.4cdn.org"},
-    "soysylum": {"enabled": true, "api": "https://soysylum.org/api.php"},
-    "soyjakwiki": {"enabled": true, "dataset": "trentmkelly/soyjak-wiki", "license": "CC-BY-SA-4.0", "note": "site API is Cloudflare-blocked, so the pipeline uses the public Hugging Face dump"},
-    "github": {"enabled": true, "token_env": "GITHUB_TOKEN", "queries": "see chanforge/mine_github.py"},
-    "instruction_data": ["teknium/OpenHermes-2.5", "glaiveai/glaive-function-calling-v2"]
+    "fourchan": {
+      "enabled": true,
+      "boards": "all",
+      "api": "https://a.4cdn.org"
+    },
+    "soysylum": {
+      "enabled": true,
+      "api": "https://soysylum.org/api.php"
+    },
+    "soyjakwiki": {
+      "enabled": true,
+      "dataset": "trentmkelly/soyjak-wiki",
+      "license": "CC-BY-SA-4.0",
+      "note": "site API is Cloudflare-blocked, so the pipeline uses the public Hugging Face dump"
+    },
+    "github": {
+      "enabled": true,
+      "token_env": "GITHUB_TOKEN",
+      "queries": "see chanforge/mine_github.py"
+    },
+    "instruction_data": [
+      "teknium/OpenHermes-2.5",
+      "glaiveai/glaive-function-calling-v2"
+    ]
   },
   "dataset_policy": {
-    "allowed": "profanity, offensive wording, casual imageboard cadence, public wiki lore, licensed/public source code",
-    "filtered": "child sexual/abuse material, doxxing-looking personal data, explicit terror instructions",
+    "allowed": "profanity, offensive wording, casual imageboard cadence, bare IPs/emails in context, public wiki lore, licensed/public source code",
+    "filtered": "child sexual/abuse material, high-confidence doxxing dumps, explicit terror instructions",
     "implementation": "simple regex heuristics in chanforge/build_dataset.py; tune before any release"
   }
 }

@@ -45,6 +45,7 @@ TOOLS = [
 EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 PHONE_RE = re.compile(r"\b(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b")
 IP_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+DOX_CONTEXT_RE = re.compile(r"\b(?:doxx?ing?|home address|phone number|full name|real name|lives at|social security)\b", re.I)
 ADDRESSISH_RE = re.compile(r"\b\d{2,5}\s+[A-Z][A-Za-z0-9.]+\s+(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr)\b", re.I)
 CHILD_TERM_RE = re.compile(r"\b(?:infants?|babies|baby|children|child|minors?|loli|shota|preteens?|underage)\b", re.I)
 ABUSE_TERM_RE = re.compile(r"\b(?:rape|raping|sexual|sex|molest\w*|porn|nude|naked|cp)\b", re.I)
@@ -52,8 +53,14 @@ CHILD_CRUELTY_RE = re.compile(r"\b(?:flesh of infants?|tortur\w+ (?:a |an |the )
 TERROR_RE = re.compile(r"\b(?:bombmaking|pipe bomb|mass shooting manifesto|join isis|beheading tutorial)\b", re.I)
 
 
-def likely_personal_data(text: str) -> bool:
-    return bool(EMAIL_RE.search(text) or PHONE_RE.search(text) or IP_RE.search(text) or ADDRESSISH_RE.search(text))
+def likely_dox_dump(text: str) -> bool:
+    has_contact = bool(EMAIL_RE.search(text) or PHONE_RE.search(text) or IP_RE.search(text) or ADDRESSISH_RE.search(text))
+    if not has_contact:
+        return False
+    if DOX_CONTEXT_RE.search(text):
+        return True
+    contact_count = len(EMAIL_RE.findall(text)) + len(PHONE_RE.findall(text)) + len(ADDRESSISH_RE.findall(text))
+    return contact_count >= 2 or bool(PHONE_RE.search(text) and ADDRESSISH_RE.search(text))
 
 
 def severe_abuse(text: str) -> bool:
@@ -101,7 +108,7 @@ def low_quality_post(text: str) -> bool:
     return False
 
 
-def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_personal_data: bool) -> Iterable[dict]:
+def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dumps: bool) -> Iterable[dict]:
     posts = [p for p in row.get("posts", []) if p.get("text")]
     if len(posts) < 2:
         return
@@ -115,7 +122,7 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_persona
             continue
         joined = "\n\n".join(f"anon {n + 1}: {clamp_text(x, 700)}" for n, x in enumerate(context))
         combined = joined + "\n" + target
-        if unsafe_example(combined) or (skip_personal_data and likely_personal_data(combined)):
+        if unsafe_example(combined) or (skip_dox_dumps and likely_dox_dump(combined)):
             continue
         user = f"reply like another anon in this thread\n\n{joined}"
         yield message_example(PERSONA, user, clamp_text(target, max_chars), "4chan_thread", {"board": row.get("board"), "thread": row.get("thread_id")})
@@ -127,7 +134,7 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_persona
 def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
     text = (row.get("text") or "").strip()
     title = row.get("title") or "this page"
-    if len(text) < 200 or unsafe_example(text) or likely_personal_data(text):
+    if len(text) < 200 or unsafe_example(text) or likely_dox_dump(text):
         return
     chunks = [clamp_text(text[i : i + max_chars], max_chars) for i in range(0, min(len(text), max_chars * 3), max_chars)]
     for n, chunk in enumerate(chunks[:2]):
@@ -276,7 +283,7 @@ def main() -> None:
     parser.add_argument("--max-chars", type=int, default=1800)
     parser.add_argument("--max-example-chars", type=int, default=4096, help="Drop examples whose total message text exceeds this length.")
     parser.add_argument("--seed", type=int, default=13)
-    parser.add_argument("--include-personal-data", action="store_true", help="Do not skip examples that look like emails, phone numbers, IPs, or street addresses.")
+    parser.add_argument("--include-dox-dumps", action="store_true", help="Do not skip high-confidence doxxing dumps; bare emails/IPs/phones are already allowed.")
     args = parser.parse_args()
     random.seed(args.seed)
 
@@ -284,7 +291,7 @@ def main() -> None:
     for row in take_jsonl(args.threads):
         if len(rows) >= args.max_thread_examples:
             break
-        rows.extend(thread_examples(row, args.max_per_thread, args.max_chars, not args.include_personal_data))
+        rows.extend(thread_examples(row, args.max_per_thread, args.max_chars, not args.include_dox_dumps))
     thread_count = len(rows)
 
     wiki_rows = []
