@@ -142,7 +142,7 @@ def main() -> None:
         eval_dataset=encoded["validation"],
         data_collator=CausalCollator(tokenizer.pad_token_id),
     )
-    checkpoints = sorted(Path(args.out).glob("checkpoint-*"))
+    checkpoints = sorted(Path(args.out).glob("checkpoint-*"), key=lambda path: int(path.name.rsplit("-", 1)[1]) if path.name.rsplit("-", 1)[1].isdigit() else -1)
     trainer.train(resume_from_checkpoint=str(checkpoints[-1]) if checkpoints else None)
     trainer.save_model(args.out)
     tokenizer.save_pretrained(args.out)
