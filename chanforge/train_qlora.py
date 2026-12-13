@@ -133,7 +133,6 @@ def main() -> None:
         optim="adamw_torch" if args.no_4bit else "paged_adamw_8bit",
         report_to=[],
         remove_unused_columns=False,
-        group_by_length=True,
         dataloader_num_workers=2,
     )
     trainer = Trainer(
