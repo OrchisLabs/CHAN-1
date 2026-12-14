@@ -139,6 +139,7 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
 
 def compact_wiki_summary(text: str, max_chars: int = 550) -> str:
     cleaned = re.sub(r"\s+", " ", text).strip()
+    cleaned = re.sub(r"^(?:about|origin|spread|meaning|usage|impact):\s*", "", cleaned, flags=re.I)
     cleaned = re.split(r"\b(?:Gallery|See also|References|External links)\b", cleaned, maxsplit=1)[0]
     cleaned = re.sub(r"(?<=[a-z])\.(?=[A-Z])", ". ", cleaned)
     sentences = re.split(r"(?<=[.!?])\s+", cleaned)
@@ -202,7 +203,12 @@ def meme_examples(row: dict, max_chars: int) -> Iterable[dict]:
         ]
     )
     assistant = random.choice(["quick version: ", "basically: ", "lol ok: "]) + summary
-    yield message_example(PERSONA, user, assistant, "knowyourmeme", {"title": title, "url": row.get("url"), "tags": row.get("tags", [])})
+    metadata = {"title": title, "url": row.get("url"), "tags": row.get("tags", [])}
+    yield message_example(PERSONA, user, assistant, "knowyourmeme", {**metadata, "format": "direct"})
+    tool_json = json.dumps(TOOLS, indent=2)
+    context = f"[{title}]\n" + clamp_text(text, 1000)
+    system = PERSONA + "\nAvailable tools:\n" + tool_json + "\n" + RAG_INSTRUCTION + context
+    yield message_example(system, user, assistant, "knowyourmeme", {**metadata, "format": "rag"})
 
 
 def code_examples(row: dict, max_chars: int) -> Iterable[dict]:
@@ -656,7 +662,7 @@ def main() -> None:
     parser.add_argument("--max-thread-examples", type=int, default=20000)
     parser.add_argument("--max-per-thread", type=int, default=4)
     parser.add_argument("--max-wiki-examples", type=int, default=5000)
-    parser.add_argument("--max-meme-examples", type=int, default=1600)
+    parser.add_argument("--max-meme-examples", type=int, default=3200)
     parser.add_argument("--max-code-examples", type=int, default=30000)
     parser.add_argument("--max-chars", type=int, default=1800)
     parser.add_argument("--max-example-chars", type=int, default=4096, help="Drop examples whose total message text exceeds this length.")
@@ -687,11 +693,18 @@ def main() -> None:
 
     meme_rows = []
     meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl"]
+    source_meme_rows = []
+    seen_meme_urls = set()
     for meme_path in meme_paths:
         for row in take_jsonl(meme_path):
-            meme_rows.extend(meme_examples(row, args.max_chars))
-            if len(meme_rows) >= args.max_meme_examples:
-                break
+            url = row.get("url")
+            if url in seen_meme_urls:
+                continue
+            seen_meme_urls.add(url)
+            source_meme_rows.append(row)
+    random.shuffle(source_meme_rows)
+    for row in source_meme_rows:
+        meme_rows.extend(meme_examples(row, args.max_chars))
         if len(meme_rows) >= args.max_meme_examples:
             break
     meme_rows = meme_rows[: args.max_meme_examples]
@@ -712,11 +725,12 @@ def main() -> None:
         "data/raw/pebble_store_code.jsonl",
         "data/raw/local_musicos_code.jsonl",
     ]
+    source_code_rows = []
     for code_path in code_paths:
-        for row in take_jsonl(code_path):
-            code_rows.extend(code_examples(row, args.max_chars))
-            if len(code_rows) >= args.max_code_examples:
-                break
+        source_code_rows.extend(take_jsonl(code_path))
+    random.shuffle(source_code_rows)
+    for row in source_code_rows:
+        code_rows.extend(code_examples(row, args.max_chars))
         if len(code_rows) >= args.max_code_examples:
             break
     code_rows = code_rows[: args.max_code_examples]
