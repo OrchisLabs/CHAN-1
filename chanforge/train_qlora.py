@@ -8,7 +8,7 @@ from typing import Any
 
 import torch
 from datasets import load_dataset
-from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, Trainer, TrainingArguments
 
 DEFAULT_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
@@ -65,6 +65,7 @@ def main() -> None:
     parser.add_argument("--grad-accum", type=int, default=16)
     parser.add_argument("--lora-r", type=int, default=16)
     parser.add_argument("--lora-alpha", type=int, default=32)
+    parser.add_argument("--adapter", help="Existing LoRA adapter to continue training instead of starting a fresh adapter.")
     parser.add_argument("--max-steps", type=int, default=-1)
     parser.add_argument("--no-4bit", action="store_true", help="Disable QLoRA quantization for CPU/small-model smoke tests.")
     args = parser.parse_args()
@@ -97,15 +98,18 @@ def main() -> None:
     model.config.use_cache = False
     model.gradient_checkpointing_enable()
 
-    lora = LoraConfig(
-        r=args.lora_r,
-        lora_alpha=args.lora_alpha,
-        lora_dropout=0.05,
-        bias="none",
-        task_type="CAUSAL_LM",
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-    )
-    model = get_peft_model(model, lora)
+    if args.adapter:
+        model = PeftModel.from_pretrained(model, args.adapter, is_trainable=True)
+    else:
+        lora = LoraConfig(
+            r=args.lora_r,
+            lora_alpha=args.lora_alpha,
+            lora_dropout=0.05,
+            bias="none",
+            task_type="CAUSAL_LM",
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        )
+        model = get_peft_model(model, lora)
     model.print_trainable_parameters()
 
     dataset = load_dataset("json", data_files={"train": args.train, "validation": args.validation})

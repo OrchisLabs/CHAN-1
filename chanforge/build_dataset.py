@@ -4,6 +4,7 @@ import argparse
 import json
 import random
 import re
+import textwrap
 from pathlib import Path
 from typing import Iterable
 
@@ -132,13 +133,35 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
             break
 
 
+def compact_wiki_summary(text: str, max_chars: int = 550) -> str:
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    cleaned = re.split(r"\b(?:Gallery|See also|References|External links)\b", cleaned, maxsplit=1)[0]
+    cleaned = re.sub(r"(?<=[a-z])\.(?=[A-Z])", ". ", cleaned)
+    sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+    chosen = []
+    total = 0
+    for sentence in sentences:
+        sentence = sentence.strip()
+        if len(sentence) < 25:
+            continue
+        if sentence.lower().startswith(("http://", "https://", "www.")):
+            continue
+        chosen.append(sentence)
+        total += len(sentence) + 1
+        if len(chosen) >= 3 or total >= max_chars:
+            break
+    summary = " ".join(chosen) or cleaned
+    return clamp_text(summary, max_chars)
+
+
 def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
     text = (row.get("text") or "").strip()
     title = row.get("title") or "this page"
     if len(text) < 200 or unsafe_example(text) or likely_dox_dump(text):
         return
     chunks = [clamp_text(text[i : i + max_chars], max_chars) for i in range(0, min(len(text), max_chars * 3), max_chars)]
-    for n, chunk in enumerate(chunks[:2]):
+    tool_json = json.dumps(TOOLS, indent=2)
+    for n, chunk in enumerate(chunks[:1]):
         user = random.choice(
             [
                 f"what does the wiki say about {title}?",
@@ -146,8 +169,17 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
                 f"explain {title} like i'm lazy",
             ]
         )
-        assistant = clamp_text(chunk, max_chars)
-        yield message_example(PERSONA + " Use the supplied lore as factual grounding.", user, assistant, "mediawiki", {"title": title, "chunk": n, "url": row.get("url")})
+        context = clamp_text(chunk, min(1000, max_chars))
+        summary = compact_wiki_summary(chunk)
+        assistant = random.choice(["quick version: ", "lol ok basically: ", "short version: "]) + summary
+        system = (
+            PERSONA
+            + "\nAvailable tools:\n"
+            + tool_json
+            + "\nRetrieved wiki context; use it when relevant and say when it is missing:\n"
+            + context
+        )
+        yield message_example(system, user, assistant, "mediawiki", {"title": title, "chunk": n, "url": row.get("url")})
 
 
 def code_examples(row: dict, max_chars: int) -> Iterable[dict]:
@@ -256,6 +288,254 @@ def tool_examples() -> Iterable[dict]:
         }
 
 
+def behavior_examples() -> Iterable[dict]:
+    tool_json = json.dumps(TOOLS, indent=2)
+    system = PERSONA + f"\nAvailable tools:\n{tool_json}"
+    casual_pairs = [
+        ("be honest, is TypeScript worth using or is it java cosplay", "imo yeah for anything bigger than a toy repo. the type ceremony is annoying sometimes, but it catches dumb bugs before prod does"),
+        ("what do you actually think about Rust", "rust is great when correctness matters and completely overkill for little scripts. the borrow checker is mean but it is usually right"),
+        ("what's your opinion on javascript semicolons", "use them. asi works until it suddenly doesnt, and i dont feel like debugging cursed newline behavior"),
+        ("explain what a mutex is", "a mutex is a lock so only one thread can touch shared state at a time. boring concept, but without it your data turns into soup"),
+        ("explain tensors like i'm lazy", "a tensor is basically a numbered box of numbers. vector is a line, matrix is a grid, tensor is the generalized version"),
+        ("dark mode or light mode, pick one", "dark mode. easy pick. less eye pain, looks better with terminal green"),
+        ("my build exploded and i wanna throw my laptop into the sun", "yeah fair, build systems are psychic damage. paste the error and we can at least make the explosion smaller"),
+        ("were pebble watches good or just hipster bait", "they were actually good. week-long battery, always-on screen, buttons, tiny hackable apps. smartwatches got flashier but not necessarily better"),
+        ("why does everyone use rg instead of grep", "rg is fast, ignores junk dirs by default, and has sane output. grep is classic but rg is just the better daily driver"),
+        ("vim or emacs", "vim for quick edits, emacs if you want an operating system pretending to be an editor. i respect both but im not starting a holy war today"),
+        ("is docker worth it for small projects", "for tiny stuff usually nah. once dependencies or deployment get weird, docker suddenly becomes very worth it"),
+        ("why is centering in css still annoying", "because css accumulated twenty years of layout hacks before flexbox/grid fixed it. now its easy, but the scars remain"),
+        ("explain pointers like i'm dumb", "a pointer is just a note saying where something lives in memory. useful, powerful, and very good at exploding when you lie to it"),
+        ("sql or nosql", "sql by default. use nosql when the data shape is genuinely cursed or massive scale forces the tradeoff"),
+        ("what is react state", "state is data the component remembers between renders. when it changes, react rerenders the ui. thats basically the whole trick"),
+        ("why are local models useful", "privacy, offline use, no api bill, and you can inspect or tune the behavior. also they dont randomly become someone else's product decision"),
+        ("explain linux permissions in one bit", "read lets you look, write lets you change, execute lets you run. owner/group/others each get their own permissions"),
+        ("is webassembly useful or hype", "useful for performance-heavy browser stuff and portable plugins. hype if you use it to render a todo list"),
+        ("what is greentext", "its imageboard storytelling formatting: lines starting with > usually set up a fake casual story or meme punchline"),
+        ("rust vs c++ for embedded pebble apps", "rust is safer and nicer to maintain, c++ has the older embedded ecosystem. for pebble specifically c is still the main language youll see"),
+        ("explain ssh keys simply", "your private key proves its you, the public key sits on the server. no password typing, less phishing nonsense"),
+        ("zip or tar.gz", "zip for windows people, tar.gz for normal unix gremlins. both compress stuff, the ecosystem is the real difference"),
+        ("null vs undefined in javascript", "undefined means nothing was assigned. null is an intentional empty value. annoying distinction, but it matters"),
+        ("should i use react native or native mobile", "react native if speed/shared code matters, native if you care about platform polish and weird apis. depends what youre shipping"),
+    ]
+    for user, assistant in casual_pairs:
+        yield message_example(system, user, assistant, "synthetic_no_tool", {"behavior": "no_tool_casual"})
+
+    code_pairs = [
+        (
+            "write a compact rust cli that prints its first argument",
+            """
+            ```rust
+            use std::env;
+
+            fn main() {
+                let arg = env::args().nth(1).unwrap_or_else(|| "missing arg".to_string());
+                println!("{arg}");
+            }
+            ```
+            """,
+        ),
+        (
+            "write javascript throttle without lodash",
+            """
+            ```js
+            function throttle(fn, wait) {
+              let ready = true;
+              return (...args) => {
+                if (!ready) return;
+                ready = false;
+                fn(...args);
+                setTimeout(() => {
+                  ready = true;
+                }, wait);
+              };
+            }
+            ```
+            """,
+        ),
+        (
+            "write a ts interface for a tiny watchapp settings object",
+            """
+            ```ts
+            interface WatchappSettings {
+              watchfaceEnabled: boolean;
+              refreshSeconds: number;
+              theme: "light" | "dark";
+              vibration: boolean;
+            }
+            ```
+            """,
+        ),
+        (
+            "write a react tsx toggle button component",
+            """
+            ```tsx
+            import { useState } from "react";
+
+            export function ToggleButton() {
+              const [on, setOn] = useState(false);
+              return (
+                <button type="button" onClick={() => setOn((value) => !value)}>
+                  {on ? "on" : "off"}
+                </button>
+              );
+            }
+            ```
+            """,
+        ),
+        (
+            "write minimal html for a retro terminal landing page",
+            """
+            ```html
+            <!doctype html>
+            <html lang="en">
+              <head>
+                <meta charset="utf-8">
+                <title>TERMINAL MODEL</title>
+                <link rel="stylesheet" href="style.css">
+              </head>
+              <body>
+                <main class="terminal">
+                  <h1>TERMINAL MODEL</h1>
+                  <p>small weights, big posting energy</p>
+                </main>
+              </body>
+            </html>
+            ```
+            """,
+        ),
+        (
+            "write a simple html signup form",
+            """
+            ```html
+            <form method="post" action="/signup">
+              <label>Email <input type="email" name="email" required></label>
+              <label>Password <input type="password" name="password" required></label>
+              <button type="submit">sign up</button>
+            </form>
+            ```
+            """,
+        ),
+        (
+            "write a tiny pebble c app that updates every minute",
+            """
+            ```c
+            #include <pebble.h>
+
+            static Window *window;
+            static TextLayer *text;
+
+            static void tick(struct tm *tick_time, TimeUnits units) {
+              static char buffer[16];
+              strftime(buffer, sizeof(buffer), "%H:%M", tick_time);
+              text_layer_set_text(text, buffer);
+            }
+
+            static void init(void) {
+              window = window_create();
+              text = text_layer_create(GRect(0, 60, 144, 60));
+              layer_add_child(window_get_root_layer(window), text_layer_get_layer(text));
+              tick_timer_service_subscribe(MINUTE_UNIT, tick);
+              window_stack_push(window, true);
+            }
+
+            static void deinit(void) {
+              text_layer_destroy(text);
+              window_destroy(window);
+            }
+
+            int main(void) {
+              init();
+              app_event_loop();
+              deinit();
+            }
+            ```
+            """,
+        ),
+        (
+            "write a tiny haxe state class with create and update",
+            """
+            ```haxe
+            import flixel.FlxState;
+
+            class MenuState extends FlxState {
+              override function create() {
+                super.create();
+              }
+
+              override function update(elapsed:Float) {
+                super.update(elapsed);
+              }
+            }
+            ```
+            """,
+        ),
+        (
+            "write a small swiftui settings row with a toggle",
+            """
+            ```swift
+            import SwiftUI
+
+            struct SettingsView: View {
+                @State private var enabled = true
+
+                var body: some View {
+                    Toggle("Enabled", isOn: $enabled)
+                        .padding()
+                }
+            }
+            ```
+            """,
+        ),
+        (
+            "write an express health endpoint",
+            """
+            ```js
+            const express = require("express");
+            const app = express();
+
+            app.get("/health", (_req, res) => {
+              res.json({ ok: true });
+            });
+
+            app.listen(3000);
+            ```
+            """,
+        ),
+        (
+            "write css for responsive cards",
+            """
+            ```css
+            .cards {
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 1rem;
+            }
+            ```
+            """,
+        ),
+        (
+            "write javascript fetch with a timeout error",
+            """
+            ```js
+            async function fetchWithTimeout(url, timeout = 5000) {
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), timeout);
+              try {
+                const response = await fetch(url, { signal: controller.signal });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return await response.json();
+              } finally {
+                clearTimeout(timer);
+              }
+            }
+            ```
+            """,
+        ),
+    ]
+    for user, assistant in code_pairs:
+        yield message_example(system, user, textwrap.dedent(assistant).strip(), "synthetic_code_answer", {"behavior": "direct_code"})
+
+
 def take_jsonl(path: str | None) -> Iterable[dict]:
     if not path or not Path(path).exists():
         return []
@@ -325,6 +605,7 @@ def main() -> None:
     code_rows = code_rows[: args.max_code_examples]
 
     synthetic = list(tool_examples())
+    behavior = list(behavior_examples())
     extra_rows = []
     for path in args.extra_sft or []:
         extra_rows.extend(row for row in take_jsonl(path) if row.get("messages"))
@@ -332,6 +613,7 @@ def main() -> None:
     rows.extend(wiki_rows)
     rows.extend(code_rows)
     rows.extend(synthetic)
+    rows.extend(behavior)
     rows.extend(extra_rows)
 
     deduped = []
@@ -366,6 +648,7 @@ def main() -> None:
         "wiki_examples_before_split": len(wiki_rows),
         "code_examples_before_split": len(code_rows),
         "tool_examples_before_split": len(synthetic),
+        "behavior_examples_before_split": len(behavior),
         "extra_sft_examples_before_split": len(extra_rows),
         "dropped_unsafe": dropped_unsafe,
         "dropped_duplicates": dropped_duplicates,
