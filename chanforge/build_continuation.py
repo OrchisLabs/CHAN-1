@@ -65,11 +65,14 @@ def main() -> None:
         source = row.get("source") or ""
         return source.startswith("github_code") and source != "github_code_tool_negative"
 
+    priority_repos = focus_repos(["data/raw/github_code_nubbybubby.jsonl"])
+
     selected = []
     selected.extend(row for row in rows if (row.get("source") or "").startswith("synthetic_"))
+    selected.extend(row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in priority_repos)
     selected.extend(sample([row for row in rows if row.get("source") == "mediawiki"], args.wiki, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "knowyourmeme"], args.memes, rng))
-    selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in repos], args.focus_code, rng))
+    selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in repos and (row.get("metadata") or {}).get("repo") not in priority_repos], args.focus_code, rng))
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") not in repos], args.other_code, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "4chan_archive_sft"], args.archive, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "4chan_thread"], args.thread, rng))
