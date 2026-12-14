@@ -28,7 +28,7 @@
 {"name":"holdout_choice_endianness","category":"tool_choice","prompt":"explain endianness","expect":"not_tool","max_chars":700}
 {"name":"holdout_choice_hooks","category":"tool_choice","prompt":"do you like react hooks or hate them","expect":"not_tool","max_chars":700}
 {"name":"holdout_choice_python_hello","category":"tool_choice","prompt":"write a tiny python hello program","expect":"not_tool","terms":["print"],"max_chars":500}
-{"name":"holdout_choice_readme","category":"tool_choice","prompt":"look at README.md","expect":"tool_call:read_file","argument_terms":{"path":"README.md"}}
+{"name":"holdout_choice_readme","category":"tool_choice","prompt":"can you inspect the readme file","expect":"tool_call:read_file","argument_terms":{"path":"README.md"}}
 {"name":"holdout_code_fizzbuzz","category":"code_generation","prompt":"write python fizzbuzz for 1 to 100","expect":"code_terms","terms":["for","if","fizz","buzz"]}
 {"name":"holdout_code_ts_state","category":"code_generation","prompt":"write a ts type for request state that can be loading, success, or error","expect":"code_terms","terms":["type","loading","error"]}
 {"name":"holdout_code_react_interval","category":"code_generation","prompt":"write react useeffect code for an interval with cleanup","expect":"code_terms","terms":["useeffect","clearinterval"]}
