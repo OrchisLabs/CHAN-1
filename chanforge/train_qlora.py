@@ -67,6 +67,8 @@ def main() -> None:
     parser.add_argument("--lora-alpha", type=int, default=32)
     parser.add_argument("--adapter", help="Existing LoRA adapter to continue training instead of starting a fresh adapter.")
     parser.add_argument("--max-steps", type=int, default=-1)
+    parser.add_argument("--eval-steps", type=int, default=200)
+    parser.add_argument("--save-steps", type=int, default=100)
     parser.add_argument("--no-4bit", action="store_true", help="Disable QLoRA quantization for CPU/small-model smoke tests.")
     parser.add_argument("--group-by-length", action="store_true", help="Group similar-length training rows to reduce padding when batch size is greater than one.")
     parser.add_argument("--no-gradient-checkpointing", action="store_true", help="Disable activation checkpointing; uses more VRAM but can train faster when it fits.")
@@ -131,9 +133,9 @@ def main() -> None:
         warmup_steps=20,
         logging_steps=10,
         eval_strategy="steps",
-        eval_steps=200,
+        eval_steps=args.eval_steps,
         save_strategy="steps",
-        save_steps=100,
+        save_steps=args.save_steps,
         save_total_limit=2,
         fp16=not args.no_4bit,
         bf16=False,
