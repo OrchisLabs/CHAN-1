@@ -274,6 +274,8 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
                 f"what does the wiki say about {title}?",
                 f"give me the quick rundown on {title}",
                 f"explain {title} like i'm lazy",
+                f"what is {title}?",
+                f"{title}?",
             ]
         )
         context = f"[{title}]\n" + clamp_text(chunk, min(1000, max_chars))
