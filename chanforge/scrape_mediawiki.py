@@ -49,6 +49,9 @@ def clean_wikitext(text: str) -> str:
     for _ in range(4):
         text = TEMPLATE_RE.sub("", text)
     text = remove_file_links(text)
+    text = re.sub(r"\{\|.*?\|\}", "", text, flags=re.S)
+    text = re.sub(r"\[https?://[^\s\]]+\s+([^\]]+)\]", r"\1", text)
+    text = re.sub(r"https?://\S+", "", text)
     text = TAG_RE.sub("", text)
     text = WIKI_LINK_RE.sub(r"\1", text)
     text = re.sub(r"'{2,}", "", text)
