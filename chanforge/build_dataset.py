@@ -894,7 +894,7 @@ def main() -> None:
     seen_code_files = set()
     for code_path in code_paths:
         for row in take_jsonl(code_path):
-            key = (row.get("repo"), row.get("path"))
+            key = (row.get("repo"), row.get("path")) if row.get("repo") or row.get("path") else stable_id("code", row.get("text", ""))
             if key in seen_code_files:
                 continue
             seen_code_files.add(key)
