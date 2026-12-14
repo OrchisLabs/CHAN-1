@@ -73,6 +73,8 @@ def should_retrieve(user: str) -> bool:
         return False
     if re.search(r"\b(write|code|debug|fix|compile|implement|function|script|typescript|tsx|javascript|html|css|rust|swift|pebble c)\b", lowered):
         return False
+    if re.search(r"\b(i|im|i'm|me|my|you|your|we|ur)\b", lowered) and not re.search(r"\b(tell me about|what is|what does|who is|meme|wiki)\b", lowered):
+        return False
     if len(lowered.split()) <= 5:
         return True
     return bool(re.search(r"\b(wiki|meme|mean|meaning|what is|what does|who is|explain|rundown|tell me about)\b", lowered))
