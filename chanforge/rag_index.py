@@ -33,23 +33,80 @@ def build_index(paths: list[str], db_path: str, chunk_chars: int = 2400) -> int:
     return count
 
 
+QUESTION_STOPWORDS = {
+    "a", "about", "an", "and", "are", "be", "can", "does", "do", "give", "i", "im", "is", "it", "lazy", "like", "me", "of", "on", "please", "quick", "rundown", "say", "tell", "the", "to", "was", "what", "whats", "who", "wiki", "with", "you",
+}
+
+
 def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
     import re
 
-    terms = re.findall(r"[\w']+", query.lower())[:10]
+    raw_terms = re.findall(r"[\w']+", query.lower())[:16]
+    terms = [term for term in raw_terms if term not in QUESTION_STOPWORDS and len(term) > 1] or raw_terms[:4]
     if not terms:
         return []
     fts_query = " OR ".join('"' + term.replace('"', ' ') + '"' for term in terms)
     db = sqlite3.connect(db_path)
+
+    def normalized(value: str) -> str:
+        return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", value.lower())).strip()
+
+    wanted = " ".join(terms)
+    wanted_norm = normalized(wanted)
+    try:
+        size_rows = db.execute("SELECT title, SUM(LENGTH(text)) FROM pages GROUP BY title").fetchall()
+        titles = [row[0] for row in size_rows]
+        title_sizes = {title: size or 0 for title, size in size_rows}
+    except sqlite3.Error:
+        titles = []
+        title_sizes = {}
+
+    def title_score(title: str) -> tuple:
+        title_norm = normalized(title)
+        overlap = sum(term in title_norm for term in terms)
+        exact = int(bool(wanted_norm) and title_norm == wanted_norm)
+        contained = int(bool(wanted_norm) and len(wanted_norm) > 3 and wanted_norm in title_norm)
+        exact_casefold = int(title.lower() == wanted.lower())
+        exact_surface = int(title in query)
+        return (-exact, -contained, -exact_surface, -exact_casefold, -overlap, -title_sizes.get(title, 0), len(title_norm), title_norm)
+
+    ranked_titles = sorted((title for title in titles if sum(term in normalized(title) for term in terms) or normalized(title) == wanted_norm), key=title_score)
+    direct_rows = []
+    if ranked_titles and wanted_norm:
+        best = ranked_titles[0]
+        best_exact, best_contained, _, _, best_overlap, _, _, _ = title_score(best)
+        if best_exact or best_contained or best_overlap <= -max(1, min(len(terms), 2)):
+            try:
+                direct_rows = db.execute(
+                    "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank FROM pages WHERE title = ? LIMIT ?",
+                    (best, limit),
+                ).fetchall()
+            except sqlite3.Error:
+                direct_rows = []
+    if direct_rows:
+        db.close()
+        return [{"title": title, "snippet": snippet, "text": text, "rank": rank} for title, snippet, text, rank in direct_rows]
+
     try:
         rows = db.execute(
             "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank FROM pages WHERE pages MATCH ? ORDER BY rank LIMIT ?",
-            (fts_query, limit),
+            (fts_query, max(limit * 10, 30)),
         ).fetchall()
     except sqlite3.Error:
         rows = []
     db.close()
-    return [{"title": title, "snippet": snippet, "text": text, "rank": rank} for title, snippet, text, rank in rows]
+
+    def rerank(row: tuple) -> tuple:
+        title, _, text, rank = row
+        title_norm = normalized(title)
+        text_lower = text.lower()
+        title_hits = sum(term in title_norm for term in terms)
+        body_hits = sum(term in text_lower for term in terms)
+        exact_title = title_norm == wanted_norm or title_norm in normalized(query) or wanted_norm in title_norm
+        return (-int(exact_title), -title_hits, -body_hits, rank)
+
+    rows.sort(key=rerank)
+    return [{"title": title, "snippet": snippet, "text": text, "rank": rank} for title, snippet, text, rank in rows[:limit]]
 
 
 def main() -> None:

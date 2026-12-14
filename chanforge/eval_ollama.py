@@ -141,7 +141,7 @@ def main() -> None:
     args = parser.parse_args()
     rows = []
     for row in jsonl_read(args.prompts):
-        rag_hits = search(args.rag_db, row["prompt"], 3) if row["expect"] == "uses_context" else []
+        rag_hits = search(args.rag_db, row["prompt"], 2) if row["expect"] == "uses_context" else []
         system = build_system([], rag_hits)
         try:
             answer = chat(args.model, [{"role": "system", "content": system}, {"role": "user", "content": row["prompt"]}])

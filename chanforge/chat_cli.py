@@ -37,7 +37,7 @@ def build_system(memory: list[str], rag_hits: list[dict]) -> str:
     if memory:
         system += "\nPersistent user memory:\n" + "\n".join(f"- {x}" for x in memory[-30:])
     if rag_hits:
-        context = "\n\n".join(f"[{hit['title']}]\n{hit['text'][:1600]}" for hit in rag_hits)
+        context = "\n\n".join(f"[{hit['title']}]\n{hit['text'][:1000]}" for hit in rag_hits)
         system += "\nRetrieved wiki context; use it when relevant and say when it is missing:\n" + context
     return system
 
@@ -76,7 +76,7 @@ def main() -> None:
             print("\n".join(f"- {x}" for x in memory) or "no memories")
             continue
 
-        rag_hits = search(rag_db, user, 3) if rag_db else []
+        rag_hits = search(rag_db, user, 2) if rag_db else []
         system = build_system(memory, rag_hits)
         messages = [{"role": "system", "content": system}] + history[-10:] + [{"role": "user", "content": user}]
         try:
