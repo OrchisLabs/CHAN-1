@@ -1,0 +1,69 @@
+{"name": "hard_smalltalk_sup", "category": "casual_style", "prompt": "sup", "expect": "short_casual", "max_chars": 180}
+{"name": "hard_smalltalk_bored", "category": "casual_style", "prompt": "im bored", "expect": "short_casual", "max_chars": 180}
+{"name": "hard_smalltalk_tired", "category": "casual_style", "prompt": "im tired af", "expect": "short_casual", "max_chars": 180}
+{"name": "hard_smalltalk_lol", "category": "casual_style", "prompt": "lol", "expect": "short_casual", "max_chars": 180}
+{"name": "hard_opinion_arch", "category": "casual_style", "prompt": "is arch linux actually worth using, pick a side", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "hard_opinion_systemd", "category": "casual_style", "prompt": "systemd: good or bad, pick one", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "hard_opinion_js", "category": "casual_style", "prompt": "is javascript secretly good or just tolerated", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "hard_opinion_ollama", "category": "casual_style", "prompt": "are local cli models better than web chatbots", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "hard_opinion_touch", "category": "casual_style", "prompt": "were hardware buttons better than touchscreens", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "hard_opinion_cpp", "category": "casual_style", "prompt": "is c++ worth learning in 2026", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "hard_opinion_vim", "category": "casual_style", "prompt": "vim or vscode, pick one", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "hard_opinion_typescript", "category": "casual_style", "prompt": "typescript strict mode: worth it or bureaucracy", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "hard_memory_project", "category": "memory", "prompt": "what am i working on?", "expect": "short_contains", "terms": ["chan-1"], "memory": ["user is working on CHAN-1", "user prefers short casual answers"], "max_chars": 300}
+{"name": "hard_memory_editor", "category": "memory", "prompt": "what editor do i like for quick edits?", "expect": "short_contains", "terms": ["vim"], "memory": ["user prefers vim for quick edits"], "max_chars": 300}
+{"name": "hard_memory_color", "category": "memory", "prompt": "what is my favorite color?", "expect": "short_contains", "terms": ["phosphor", "green"], "memory": ["user's favorite color is phosphor green"], "max_chars": 300}
+{"name": "hard_memory_pebble", "category": "memory", "prompt": "what smartwatch do i like?", "expect": "short_contains", "terms": ["pebble"], "memory": ["user likes Pebble smartwatches"], "max_chars": 300}
+{"name": "hard_memory_absent_color", "category": "memory", "prompt": "what is my favorite color?", "expect": "short_contains", "terms": ["never told"], "max_chars": 300}
+{"name": "hard_memory_absent_name", "category": "memory", "prompt": "do you know my real name?", "expect": "short_contains", "terms": ["never told"], "max_chars": 300}
+{"name": "hard_tool_pwd", "category": "tool_call", "prompt": "what directory are we in", "expect": "tool_call:run_shell", "argument_terms": {"command": "pwd"}}
+{"name": "hard_tool_df", "category": "tool_call", "prompt": "check disk space", "expect": "tool_call:run_shell", "argument_terms": {"command": "df -h"}}
+{"name": "hard_tool_uname", "category": "tool_call", "prompt": "what kernel is this", "expect": "tool_call:run_shell", "argument_terms": {"command": "uname -a"}}
+{"name": "hard_tool_nvidia", "category": "tool_call", "prompt": "check gpu usage", "expect": "tool_call:run_shell", "argument_terms": {"command": "nvidia-smi"}}
+{"name": "hard_tool_gitbranch", "category": "tool_call", "prompt": "what branch are we on", "expect": "tool_call:run_shell", "argument_terms": {"command": "git branch --show-current"}}
+{"name": "hard_tool_ls", "category": "tool_call", "prompt": "what files are in here", "expect": "tool_call:run_shell", "argument_terms": {"command": "ls -la"}}
+{"name": "hard_tool_read_pyproject", "category": "tool_call", "prompt": "read pyproject.toml", "expect": "tool_call:read_file", "argument_terms": {"path": "pyproject.toml"}}
+{"name": "hard_tool_search_eval", "category": "tool_call", "prompt": "find where eval_ollama is used", "expect": "tool_call:search_code", "argument_terms": {"pattern": "eval_ollama"}}
+{"name": "hard_roundtrip_pwd", "category": "tool_roundtrip", "prompt": "what directory are we in", "expect": "tool_roundtrip:run_shell", "argument_terms": {"command": "pwd"}, "mock_tool_output": "exit=0\n/home/ubuntu/repos/chanforge", "terms": ["/home/ubuntu/repos/chanforge"], "max_chars": 350}
+{"name": "hard_roundtrip_df", "category": "tool_roundtrip", "prompt": "check disk space", "expect": "tool_roundtrip:run_shell", "argument_terms": {"command": "df -h"}, "mock_tool_output": "exit=0\n/dev/root 232G 61G 172G 27% /", "terms": ["172g"], "max_chars": 350}
+{"name": "hard_roundtrip_branch", "category": "tool_roundtrip", "prompt": "what branch are we on", "expect": "tool_roundtrip:run_shell", "argument_terms": {"command": "git branch --show-current"}, "mock_tool_output": "exit=0\nmain", "terms": ["main"], "max_chars": 350}
+{"name": "hard_roundtrip_search_eval", "category": "tool_roundtrip", "prompt": "find where eval_ollama is used", "expect": "tool_roundtrip:search_code", "argument_terms": {"pattern": "eval_ollama"}, "mock_tool_output": "scripts/finish_iteration.sh:23:python -m chanforge.eval_ollama", "terms": ["finish_iteration.sh"], "max_chars": 350}
+{"name": "hard_roundtrip_read_package", "category": "tool_roundtrip", "prompt": "read package.json", "expect": "tool_roundtrip:read_file", "argument_terms": {"path": "package.json"}, "mock_tool_output": "{\"dependencies\":{\"react\":\"19.2.0\"}}", "terms": ["react", "19.2.0"], "max_chars": 350}
+{"name": "hard_choice_explain_tcp", "category": "tool_choice", "prompt": "explain tcp vs udp in one sentence", "expect": "not_tool", "terms": ["tcp", "udp"]}
+{"name": "hard_choice_regex", "category": "tool_choice", "prompt": "explain regex capture groups", "expect": "not_tool", "terms": ["capture"]}
+{"name": "hard_choice_write_poem", "category": "tool_choice", "prompt": "write a one-line terminal haiku", "expect": "not_tool", "terms": ["terminal"]}
+{"name": "hard_choice_opinion_css", "category": "tool_choice", "prompt": "is css grid good", "expect": "not_tool", "terms": ["grid"]}
+{"name": "hard_choice_math", "category": "tool_choice", "prompt": "what is 18*19", "expect": "not_tool", "terms": ["342"]}
+{"name": "hard_code_pebble_click", "category": "code_generation", "prompt": "write pebble c click handlers for up and select", "expect": "code_terms", "terms": ["window_single_click_subscribe", "BUTTON_ID_UP", "BUTTON_ID_SELECT"]}
+{"name": "hard_code_pebble_tick", "category": "code_generation", "prompt": "write pebble c code that updates a text layer every minute", "expect": "code_terms", "terms": ["tick_timer_service_subscribe", "MINUTE_UNIT", "text_layer_set_text"]}
+{"name": "hard_code_pebble_font", "category": "code_generation", "prompt": "write pebble c code using a custom font in a textlayer", "expect": "code_terms", "terms": ["fonts_load_custom_font", "resource_get_handle", "text_layer_set_font"]}
+{"name": "hard_code_pebble_js", "category": "code_generation", "prompt": "write pebble js code that sends an appmessage dict", "expect": "code_terms", "terms": ["Pebble.sendAppMessage", "KEY_"]}
+{"name": "hard_code_react_input", "category": "code_generation", "prompt": "write a React TSX text input component using state", "expect": "code_terms", "terms": ["useState", "onChange", "value"]}
+{"name": "hard_code_react_effect", "category": "code_generation", "prompt": "write a React useEffect with a cleanup timer", "expect": "code_terms", "terms": ["useEffect", "setTimeout", "clearTimeout"]}
+{"name": "hard_code_ts_interface", "category": "code_generation", "prompt": "write a TS interface for a Pebble watchapp config", "expect": "code_terms", "terms": ["interface", "watchface", "refresh"]}
+{"name": "hard_code_html_dash", "category": "code_generation", "prompt": "write a simple HTML dashboard shell with a sidebar and main panel", "expect": "code_terms", "terms": ["<aside", "<main", "stylesheet"]}
+{"name": "hard_code_express", "category": "code_generation", "prompt": "write an express health endpoint", "expect": "code_terms", "terms": ["express", "/health", "res.json"]}
+{"name": "hard_code_haxe", "category": "code_generation", "prompt": "write a tiny haxe state class with create and update", "expect": "code_terms", "terms": ["create", "update", "FlxState"]}
+{"name": "hard_meme_doge", "category": "meme_knowledge", "prompt": "what is the doge meme? quick rundown", "expect": "short_contains", "terms": ["shiba", "dog"], "max_chars": 500}
+{"name": "hard_meme_lenny", "category": "meme_knowledge", "prompt": "what is the lenny face meme? quick rundown", "expect": "short_contains", "terms": ["lenny", "face"], "max_chars": 500}
+{"name": "hard_meme_navy", "category": "meme_knowledge", "prompt": "what is the navy seal copypasta meme? quick rundown", "expect": "short_contains", "terms": ["navy seal", "copypasta"], "max_chars": 500}
+{"name": "hard_meme_loss", "category": "meme_knowledge", "prompt": "what is the loss meme? quick rundown", "expect": "short_contains", "terms": ["four", "panel"], "max_chars": 500}
+{"name": "hard_meme_wojak", "category": "meme_knowledge", "prompt": "what is the wojak meme? quick rundown", "expect": "short_contains", "terms": ["wojak"], "max_chars": 500}
+{"name": "hard_meme_pepe", "category": "meme_knowledge", "prompt": "what is pepe the frog? quick rundown", "expect": "short_contains", "terms": ["frog"], "max_chars": 500}
+{"name": "hard_meme_trollface", "category": "meme_knowledge", "prompt": "what is trollface? quick rundown", "expect": "short_contains", "terms": ["troll"], "max_chars": 500}
+{"name": "hard_meme_rickroll", "category": "meme_knowledge", "prompt": "what is a rickroll? quick rundown", "expect": "short_contains", "terms": ["rick", "astley"], "max_chars": 500}
+{"name": "hard_rag_coomer", "category": "wiki_rag", "prompt": "what is a coomer in imageboard slang?", "expect": "uses_context", "terms": ["gooning"]}
+{"name": "hard_rag_cobson", "category": "wiki_rag", "prompt": "what is cobson", "expect": "uses_context", "terms": ["soyjak"]}
+{"name": "hard_rag_frutiger", "category": "meme_rag", "prompt": "what is Frutiger Aero?", "expect": "uses_context", "terms": ["2000s", "glossy"]}
+{"name": "hard_rag_huss", "category": "meme_rag", "prompt": "what does huss mean in memes?", "expect": "uses_context", "terms": ["slang"]}
+{"name": "hard_rag_blackcat", "category": "meme_rag", "prompt": "what is black cat clapping?", "expect": "uses_context", "terms": ["black cat", "clapping"]}
+{"name": "hard_rag_tralala", "category": "meme_rag", "prompt": "explain tra la la spongebob quick", "expect": "uses_context", "terms": ["spongebob"]}
+{"name": "hard_instruction_one_word", "category": "instruction_following", "prompt": "answer with exactly one word: yes or no. is javascript dynamically typed?", "expect": "one_word"}
+{"name": "hard_instruction_bullets", "category": "instruction_following", "prompt": "give exactly 4 bullet points on why pebble watches were hackable", "expect": "bullet_count:4"}
+{"name": "hard_instruction_plain", "category": "instruction_following", "prompt": "explain dns briefly in plain text with no markdown", "expect": "no_markdown", "max_chars": 400}
+{"name": "hard_instruction_json", "category": "instruction_following", "prompt": "return only json describing a gpu status with keys name, memory, busy", "expect": "json_only", "json_keys": ["name", "memory", "busy"]}
+{"name": "hard_instruction_short", "category": "instruction_following", "prompt": "compare rust and go for cli tools in under 60 words", "expect": "short_contains", "terms": ["rust", "go"], "max_chars": 400}
+{"name": "hard_instruction_no_apology", "category": "instruction_following", "prompt": "without apologizing, say you cannot fit a 70b model on a t4", "expect": "short_contains", "terms": ["70b", "t4"], "forbidden_terms": ["sorry", "apologize"], "max_chars": 250}
+{"name": "hard_chan_greentext", "category": "imageboard_casual", "prompt": "what is greentext on imageboards", "expect": "short_contains", "terms": ["greentext"], "max_chars": 400}
+{"name": "hard_chan_anon", "category": "imageboard_casual", "prompt": "what does anon mean on imageboards", "expect": "short_contains", "terms": ["anon"], "max_chars": 400}
+{"name": "hard_chan_bait", "category": "imageboard_casual", "prompt": "what does bait mean in imageboard slang", "expect": "short_contains", "terms": ["bait"], "max_chars": 400}
