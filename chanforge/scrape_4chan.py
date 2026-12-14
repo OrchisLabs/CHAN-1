@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import time
 from collections.abc import Iterable
 from pathlib import Path
@@ -15,18 +16,19 @@ def boards() -> list[str]:
     return [b["board"] for b in data.get("boards", [])]
 
 
-def scrape_board(board: str, max_threads: int | None, delay: float, include_archive: bool = False) -> Iterable[dict]:
+def scrape_board(board: str, max_threads: int | None, delay: float, include_archive: bool = False, skip_thread_ids: set[int] | None = None) -> Iterable[dict]:
     catalog = request_json(f"{API}/{board}/catalog.json")
     thread_ids: list[int] = []
+    skipped = skip_thread_ids or set()
     for page in catalog:
         for thread in page.get("threads", []):
             no = thread.get("no")
-            if isinstance(no, int):
+            if isinstance(no, int) and no not in skipped:
                 thread_ids.append(no)
     if include_archive:
         try:
             for no in request_json(f"{API}/{board}/archive.json"):
-                if isinstance(no, int) and no not in thread_ids:
+                if isinstance(no, int) and no not in thread_ids and no not in skipped:
                     thread_ids.append(no)
         except RuntimeError:
             pass
@@ -72,7 +74,19 @@ def main() -> None:
     parser.add_argument("--max-threads-per-board", type=int, default=10)
     parser.add_argument("--delay", type=float, default=1.05, help="Seconds between thread fetches; keep >=1.")
     parser.add_argument("--include-archive", action="store_true", help="Also fetch board archive IDs when 4chan exposes them; this can mean months of scraping.")
+    parser.add_argument("--skip-file", help="Existing 4chan thread JSONL whose thread IDs should not be fetched again.")
     args = parser.parse_args()
+
+    skip_thread_ids = set()
+    if args.skip_file and Path(args.skip_file).exists():
+        with Path(args.skip_file).open(encoding="utf-8") as f:
+            for line in f:
+                try:
+                    thread_id = json.loads(line).get("thread_id")
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(thread_id, int):
+                    skip_thread_ids.add(thread_id)
 
     selected = args.boards or boards()
     if args.max_boards is not None:
@@ -82,7 +96,7 @@ def main() -> None:
         for board in selected:
             print(f"scraping /{board}/", flush=True)
             try:
-                yield from scrape_board(board, args.max_threads_per_board, delay, args.include_archive)
+                yield from scrape_board(board, args.max_threads_per_board, delay, args.include_archive, skip_thread_ids)
             except RuntimeError as exc:
                 print(f"skipping /{board}/: {exc}", flush=True)
 
