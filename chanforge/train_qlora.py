@@ -133,7 +133,7 @@ def main() -> None:
         eval_strategy="steps",
         eval_steps=200,
         save_strategy="steps",
-        save_steps=200,
+        save_steps=100,
         save_total_limit=2,
         fp16=not args.no_4bit,
         bf16=False,
