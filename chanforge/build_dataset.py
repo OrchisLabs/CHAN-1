@@ -114,6 +114,10 @@ def low_quality_post(text: str) -> bool:
     return False
 
 
+def strip_quote_prefix(text: str) -> str:
+    return re.sub(r"^(?:>>\d+\s*\n)+", "", text).strip()
+
+
 def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dumps: bool) -> Iterable[dict]:
     posts = [p for p in row.get("posts", []) if p.get("text")]
     if len(posts) < 2:
@@ -127,7 +131,7 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
         for reply in posts[1:]:
             raw_target = reply.get("text", "").strip()
             quote_ids = re.findall(r"^>>(\d+)", raw_target, re.M)
-            target = re.sub(r"^(?:>>\d+\s*\n)+", "", raw_target).strip()
+            target = strip_quote_prefix(raw_target)
             if (quote_ids and op_id not in quote_ids) or len(target) > max_chars or low_quality_post(target):
                 continue
             combined = op_text + "\n" + target
@@ -138,10 +142,11 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
                 if direct_made >= 2:
                     break
     for index in range(1, len(posts)):
-        target = posts[index].get("text", "").strip()
+        target = strip_quote_prefix(posts[index].get("text", "").strip())
         if len(target) > max_chars or low_quality_post(target):
             continue
-        context = [p.get("text", "").strip() for p in posts[max(0, index - 4) : index] if p.get("text")]
+        context = [strip_quote_prefix(p.get("text", "").strip()) for p in posts[max(0, index - 4) : index] if p.get("text")]
+        context = [text for text in context if text]
         if not context:
             continue
         joined = "\n\n".join(f"anon {n + 1}: {clamp_text(x, 700)}" for n, x in enumerate(context))
