@@ -28,3 +28,7 @@ TAG="${BENCH_TAG:-$NAME}"
   --out "data/processed/benchmark_results_${TAG}.jsonl" \
   --summary-out "data/processed/benchmark_summary_${TAG}.json"
 cat "data/processed/benchmark_summary_${TAG}.json"
+COMPARE="${BENCH_COMPARE:-data/processed/benchmark_results_v3_extended.jsonl}"
+if [ -f "$COMPARE" ]; then
+  "$PYTHON" -m chanforge.compare_benchmarks "$COMPARE" "data/processed/benchmark_results_${TAG}.jsonl" | tee "data/processed/benchmark_compare_${TAG}.txt"
+fi
