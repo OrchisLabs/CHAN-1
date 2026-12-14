@@ -368,6 +368,8 @@ def tool_examples() -> Iterable[dict]:
         "nmcli device status": ["show network device status", "what network devices are up"],
         "nmcli device wifi list": ["scan my wifi networks", "what wifi networks can this box see", "list nearby wifi aps"],
         "iw dev": ["show wireless interfaces", "what wifi card do i have"],
+        "iw dev wlan0 link": ["check wifi link quality", "what wifi network am i connected to", "show wifi signal and bitrate"],
+        "nmcli connection show": ["list saved wifi connections", "show network manager connections"],
         "ping -c 4 1.1.1.1": ["is the internet up", "can we reach the internet"],
         "resolvectl status": ["check dns status", "what dns servers are configured"],
         "journalctl -u NetworkManager -n 60 --no-pager": ["why is my wifi dropping", "check network manager logs"],
@@ -579,6 +581,12 @@ def tool_examples() -> Iterable[dict]:
             {"name": "run_shell", "arguments": {"command": "nmcli device wifi list"}},
             "exit=0\nSSID           MODE  CHAN  RATE  SIGNAL  SECURITY\nhome-net       Infra 6     270   82      WPA2\nneighbor-net   Infra 1     130   38      WPA2",
             "your strongest visible ap is home-net on channel 6 with wpa2 and 82% signal",
+        ),
+        (
+            "what wifi network am i connected to",
+            {"name": "run_shell", "arguments": {"command": "iw dev wlan0 link"}},
+            "exit=0\nConnected to aa:bb:cc:dd:ee:ff (on wlan0)\nSSID: home-net\nsignal: -52 dBm\nrx bitrate: 240.2 MBit/s",
+            "connected to home-net with solid signal (-52 dBm) and about 240mbit rx",
         ),
         (
             "is the internet up",
