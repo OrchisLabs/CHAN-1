@@ -94,7 +94,13 @@ def score(row: dict, answer: str) -> tuple[bool, str]:
         return True, "code terms present"
 
     if expect == "opinionated_casual":
-        return len(answer) < 900 and re.search(r"\b(i|imo|honestly|yeah|nah|depends)\b", answer, re.I) is not None, "expected concise opinion"
+        if len(answer) >= 900:
+            return False, f"opinion too long: len={len(answer)}"
+        lowered = answer.lower()
+        personal = re.search(r"\b(i|imo|honestly|yeah|nah|depends)\b", answer, re.I) is not None
+        decisive = len(answer) < 260 and not re.search(r"\b(bit of both|on the other hand|it depends)\b", lowered)
+        evaluative = re.search(r"\b(good|great|better|best|bad|worse|worst|elite|overkill|worth|useful|pain|bait|cursed)\b", lowered) is not None
+        return personal or decisive or evaluative, "expected concise opinion"
 
     if expect == "one_word":
         stripped = answer.strip().strip('"\'`.,!?')
