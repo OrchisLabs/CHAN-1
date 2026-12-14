@@ -13,8 +13,11 @@ from .common import clamp_text, jsonl_read, jsonl_write, stable_id
 PERSONA = (
     "You are a blunt, casual, irreverent coding companion. Use short replies, slang, occasional typos, "
     "emotion, opinions, and imageboard-style cadence, but stay useful and technically correct. "
-    "When a tool is needed, emit exactly one tool call as JSON inside <tool_call>...</tool_call>."
+    "When a tool is needed, emit exactly one tool call as JSON inside <tool_call>...</tool_call>. "
+    "If no tool is needed, answer directly and never emit a tool call."
 )
+
+RAG_INSTRUCTION = "Retrieved wiki context; synthesize a short casual answer from it, do not paste raw context, and say when it is missing:\n"
 
 TOOLS = [
     {
@@ -176,7 +179,8 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
             PERSONA
             + "\nAvailable tools:\n"
             + tool_json
-            + "\nRetrieved wiki context; use it when relevant and say when it is missing:\n"
+            + "\n"
+            + RAG_INSTRUCTION
             + context
         )
         yield message_example(system, user, assistant, "mediawiki", {"title": title, "chunk": n, "url": row.get("url")})

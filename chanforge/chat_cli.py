@@ -5,7 +5,7 @@ import json
 import urllib.request
 from pathlib import Path
 
-from .build_dataset import PERSONA, TOOLS
+from .build_dataset import PERSONA, RAG_INSTRUCTION, TOOLS
 from .rag_index import search
 from .tool_runtime import execute_tool, extract_tool_call
 
@@ -38,7 +38,7 @@ def build_system(memory: list[str], rag_hits: list[dict]) -> str:
         system += "\nPersistent user memory:\n" + "\n".join(f"- {x}" for x in memory[-30:])
     if rag_hits:
         context = "\n\n".join(f"[{hit['title']}]\n{hit['text'][:1000]}" for hit in rag_hits)
-        system += "\nRetrieved wiki context; use it when relevant and say when it is missing:\n" + context
+        system += "\n" + RAG_INSTRUCTION + context
     return system
 
 
