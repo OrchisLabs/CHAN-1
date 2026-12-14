@@ -193,7 +193,6 @@ def meme_examples(row: dict, max_chars: int) -> Iterable[dict]:
     title = row.get("title") or "this meme"
     if len(text) < 300 or unsafe_example(text) or likely_dox_dump(text):
         return
-    summary = compact_wiki_summary(text, 650)
     user = random.choice(
         [
             f"what is the {title} meme?",
@@ -202,6 +201,8 @@ def meme_examples(row: dict, max_chars: int) -> Iterable[dict]:
             f"what does {title} mean?",
         ]
     )
+    quick = "quick" in user or user.startswith(("what is", "what does"))
+    summary = compact_wiki_summary(text, 380 if quick else 650)
     assistant = random.choice(["quick version: ", "basically: ", "lol ok: "]) + summary
     metadata = {"title": title, "url": row.get("url"), "tags": row.get("tags", [])}
     yield message_example(PERSONA, user, assistant, "knowyourmeme", {**metadata, "format": "direct"})
