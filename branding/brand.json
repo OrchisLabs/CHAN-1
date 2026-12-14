@@ -1,0 +1,22 @@
+{
+  "organization": "OrchisLabs",
+  "model_family": "CHAN",
+  "model_name": "CHAN-1",
+  "expanded_name": "Chaotic Heuristic Autoregressive Network",
+  "tagline": "small weights, big posting energy",
+  "palette": {
+    "phosphor_green": "#39FF6A",
+    "orchid_purple": "#C77DFF",
+    "terminal_black": "#090B10",
+    "paper_white": "#F2EDDF",
+    "amber": "#FFB000"
+  },
+  "visual_motifs": [
+    "pixel art",
+    "CRT terminal",
+    "scanlines",
+    "orchid",
+    "ANSI green text",
+    "paper-label stickers"
+  ]
+}
