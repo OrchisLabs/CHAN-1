@@ -77,16 +77,18 @@ def main() -> None:
     parser.add_argument("--skip-file", help="Existing 4chan thread JSONL whose thread IDs should not be fetched again.")
     args = parser.parse_args()
 
-    skip_thread_ids = set()
+    skip_thread_ids = {}
     if args.skip_file and Path(args.skip_file).exists():
         with Path(args.skip_file).open(encoding="utf-8") as f:
             for line in f:
                 try:
-                    thread_id = json.loads(line).get("thread_id")
+                    row = json.loads(line)
+                    thread_id = row.get("thread_id")
+                    board = row.get("board")
                 except json.JSONDecodeError:
                     continue
-                if isinstance(thread_id, int):
-                    skip_thread_ids.add(thread_id)
+                if isinstance(thread_id, int) and board:
+                    skip_thread_ids.setdefault(board, set()).add(thread_id)
 
     selected = args.boards or boards()
     if args.max_boards is not None:
@@ -96,7 +98,7 @@ def main() -> None:
         for board in selected:
             print(f"scraping /{board}/", flush=True)
             try:
-                yield from scrape_board(board, args.max_threads_per_board, delay, args.include_archive, skip_thread_ids)
+                yield from scrape_board(board, args.max_threads_per_board, delay, args.include_archive, skip_thread_ids.get(board, set()))
             except RuntimeError as exc:
                 print(f"skipping /{board}/: {exc}", flush=True)
 
