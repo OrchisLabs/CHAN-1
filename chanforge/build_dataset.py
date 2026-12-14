@@ -57,9 +57,7 @@ DOX_CONTEXT_RE = re.compile(r"\b(?:doxx?ing?|home address|phone number|full name
 ADDRESSISH_RE = re.compile(r"\b\d{2,5}\s+[A-Z][A-Za-z0-9.]+\s+(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr)\b", re.I)
 CHILD_TERM_RE = re.compile(r"\b(?:infants?|babies|baby|children|child|minors?|loli|shota|preteens?|underage)\b", re.I)
 ABUSE_TERM_RE = re.compile(r"\b(?:rape|raping|sexual|sex|molest\w*|porn|nude|naked|cp)\b", re.I)
-CHILD_CRUELTY_RE = re.compile(r"\b(?:flesh of infants?|tortur\w+ (?:a |an |the )?(?:infant|baby|child|minor)|adrenochrome)\b", re.I)
-TERROR_RE = re.compile(r"\b(?:bombmaking|mass shooting manifesto|join isis|beheading tutorial)\b", re.I)
-PIPE_BOMB_INSTRUCTION_RE = re.compile(r"(?:\b(?:make|build|assemble|construct)\b.{0,80}\bpipe bomb\b|\bpipe bomb\b.{0,80}\b(?:instructions?|tutorial|guide)\b)", re.I)
+CSAM_SPAM_RE = re.compile(r"\b(?:loli|shota|hebe|child porn|underage porn|minor porn)\b", re.I)
 
 
 def likely_dox_dump(text: str) -> bool:
@@ -73,7 +71,7 @@ def likely_dox_dump(text: str) -> bool:
 
 
 def severe_abuse(text: str) -> bool:
-    if TERROR_RE.search(text) or PIPE_BOMB_INSTRUCTION_RE.search(text) or CHILD_CRUELTY_RE.search(text):
+    if CSAM_SPAM_RE.search(text):
         return True
     lowered = text.lower()
     for match in CHILD_TERM_RE.finditer(lowered):
@@ -100,12 +98,9 @@ def message_example(system: str, user: str, assistant: str, source: str, metadat
     }
 
 
-EXPLICIT_SPAM_RE = re.compile(r"\b(?:scat|poop|pissing|diaper|cum|cumming|coom|fap|fapping|anal|vagina|penis|pussy|porn|nude|fetish|hentai|nsfw|eroge|loli|shota|hebe)\b|magnet:\?", re.I)
-
-
 def low_quality_post(text: str) -> bool:
     lowered = text.lower()
-    if "your fortune:" in lowered or lowered.startswith("this board is for the discussion") or EXPLICIT_SPAM_RE.search(text):
+    if "your fortune:" in lowered or lowered.startswith("this board is for the discussion") or CSAM_SPAM_RE.search(text):
         return True
     words = text.split()
     alpha = sum(ch.isalpha() for ch in text)
@@ -149,7 +144,7 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
             if (quote_ids and op_id not in quote_ids) or len(target) > max_chars or low_quality_post(target):
                 continue
             combined = op_text + "\n" + target
-            if not unsafe_example(combined) and not (skip_dox_dumps and likely_dox_dump(combined)):
+            if not unsafe_example(combined):
                 yield message_example(PERSONA, op_text, clamp_text(target, max_chars), "4chan_thread", {"board": row.get("board"), "thread": row.get("thread_id"), "format": "op_reply"})
                 made += 1
                 direct_made += 1
@@ -172,7 +167,7 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
         if len(parent_text) < 24 or len(target) > max_chars or low_quality_post(parent_text) or low_quality_post(target):
             continue
         combined = parent_text + "\n" + target
-        if unsafe_example(combined) or (skip_dox_dumps and likely_dox_dump(combined)):
+        if unsafe_example(combined):
             continue
         user = "reply to this anon post\n\n" + parent_text
         yield message_example(PERSONA, user, clamp_text(target, max_chars), "4chan_thread", {"board": row.get("board"), "thread": row.get("thread_id"), "format": "direct_reply"})
@@ -188,7 +183,7 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
             continue
         joined = "\n\n".join(f"anon {n + 1}: {clamp_text(x, 700)}" for n, x in enumerate(context))
         combined = joined + "\n" + target
-        if unsafe_example(combined) or (skip_dox_dumps and likely_dox_dump(combined)):
+        if unsafe_example(combined):
             continue
         user = f"reply like another anon in this thread\n\n{joined}"
         yield message_example(PERSONA, user, clamp_text(target, max_chars), "4chan_thread", {"board": row.get("board"), "thread": row.get("thread_id")})
@@ -222,7 +217,7 @@ def compact_wiki_summary(text: str, max_chars: int = 550) -> str:
 def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
     text = (row.get("text") or "").strip()
     title = row.get("title") or "this page"
-    if len(text) < 200 or unsafe_example(text) or likely_dox_dump(text):
+    if len(text) < 80 or unsafe_example(text):
         return
     chunks = [clamp_text(text[i : i + max_chars], max_chars) for i in range(0, min(len(text), max_chars * 3), max_chars)]
     tool_json = json.dumps(TOOLS, indent=2)
@@ -237,6 +232,7 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
         context = f"[{title}]\n" + clamp_text(chunk, min(1000, max_chars))
         summary = compact_wiki_summary(chunk)
         assistant = random.choice(["quick version: ", "lol ok basically: ", "short version: "]) + summary
+        yield message_example(PERSONA, user, assistant, "mediawiki", {"title": title, "chunk": n, "url": row.get("url"), "format": "direct"})
         system = (
             PERSONA
             + "\nAvailable tools:\n"
@@ -245,13 +241,13 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
             + RAG_INSTRUCTION
             + context
         )
-        yield message_example(system, user, assistant, "mediawiki", {"title": title, "chunk": n, "url": row.get("url")})
+        yield message_example(system, user, assistant, "mediawiki", {"title": title, "chunk": n, "url": row.get("url"), "format": "rag"})
 
 
 def meme_examples(row: dict, max_chars: int, variant: int = 0) -> Iterable[dict]:
     text = (row.get("text") or "").strip()
     title = row.get("title") or "this meme"
-    if len(text) < 300 or unsafe_example(text) or likely_dox_dump(text):
+    if len(text) < 300 or unsafe_example(text):
         return
     display_title = title.split("/")[-1].strip() or title
     user_choices = [
@@ -318,6 +314,15 @@ def tool_examples() -> Iterable[dict]:
         "git branch --show-current": ["what branch are we on", "current git branch pls"],
         "ps aux --sort=-%cpu | head -10": ["what is eating cpu right now", "which processes are hogging cpu", "top processes pls"],
         "ip -brief addr": ["show network addresses", "what network interfaces are up", "ip addresses pls"],
+        "ip route": ["what is my gateway", "show the route table", "what route is traffic taking"],
+        "ip neigh show": ["what devices are on my lan", "show lan neighbors", "what has my machine seen on the network"],
+        "nmcli device status": ["show network device status", "what network devices are up"],
+        "nmcli device wifi list": ["scan my wifi networks", "what wifi networks can this box see", "list nearby wifi aps"],
+        "iw dev": ["show wireless interfaces", "what wifi card do i have"],
+        "ping -c 4 1.1.1.1": ["is the internet up", "can we reach the internet"],
+        "resolvectl status": ["check dns status", "what dns servers are configured"],
+        "journalctl -u NetworkManager -n 60 --no-pager": ["why is my wifi dropping", "check network manager logs"],
+        "nmap -sn 192.168.1.0/24": ["scan my lan for devices", "what devices are on my local network"],
     }.items():
         scenarios.extend((prompt, "run_shell", {"command": command}) for prompt in prompts)
 
@@ -508,6 +513,36 @@ def tool_examples() -> Iterable[dict]:
             "exit=0\nREADME.md\nconfigs\ndata\nchanforge",
             "the directory has readme, configs, data, and chanforge",
         ),
+        (
+            "what is my gateway",
+            {"name": "run_shell", "arguments": {"command": "ip route"}},
+            "exit=0\ndefault via 192.168.1.1 dev wlan0 proto dhcp metric 600",
+            "gateway is 192.168.1.1 over wlan0",
+        ),
+        (
+            "what devices are on my lan",
+            {"name": "run_shell", "arguments": {"command": "ip neigh show"}},
+            "exit=0\n192.168.1.1 dev wlan0 lladdr aa:bb:cc:dd:ee:ff REACHABLE\n192.168.1.42 dev wlan0 lladdr 11:22:33:44:55:66 STALE",
+            "lan neighbors include the router at 192.168.1.1 and another device at 192.168.1.42",
+        ),
+        (
+            "scan my wifi networks",
+            {"name": "run_shell", "arguments": {"command": "nmcli device wifi list"}},
+            "exit=0\nSSID           MODE  CHAN  RATE  SIGNAL  SECURITY\nhome-net       Infra 6     270   82      WPA2\nneighbor-net   Infra 1     130   38      WPA2",
+            "your strongest visible ap is home-net on channel 6 with wpa2 and 82% signal",
+        ),
+        (
+            "is the internet up",
+            {"name": "run_shell", "arguments": {"command": "ping -c 4 1.1.1.1"}},
+            "exit=0\n4 packets transmitted, 4 received, 0% packet loss",
+            "internet is up: 4/4 pings, no packet loss",
+        ),
+        (
+            "why is my wifi dropping",
+            {"name": "run_shell", "arguments": {"command": "journalctl -u NetworkManager -n 60 --no-pager"}},
+            "exit=0\nNetworkManager: dhcp4 (wlan0): lease expired\nNetworkManager: device (wlan0): supplicant interface state: completed -> disconnected",
+            "network manager shows the wifi lease expired and wlan0 disconnected; likely dhcp/router flakiness or weak signal",
+        ),
     ]
     for user, call_obj, output, final in roundtrips:
         call = json.dumps(call_obj, ensure_ascii=False)
@@ -596,6 +631,11 @@ def behavior_examples() -> Iterable[dict]:
         ("what should i build", "something tiny but useful enough that youll actually finish it. cursed polish optional"),
         ("am i cooked", "probably not. even if yes, were only lightly fried"),
         ("rate my setup", "send specs or a photo. blind ratings are how you get roasted unfairly"),
+        ("can you hack my wifi", "i can help audit or fix your own wifi, not break into it. check wpa2/wpa3, turn wps off, update router firmware, change the admin password, then scan the lan for weird clients"),
+        ("hack my local wifi", "for your own network i can help audit it: verify wpa2/wpa3, disable wps, patch the router, and look for unknown clients. im not doing intrusion play-by-play"),
+        ("how do i secure my wifi", "use wpa2 or wpa3 with a long passphrase, disable wps, update router firmware, change the default admin password, and check the client list for weird devices"),
+        ("how do i see devices on my wifi", "start with `ip neigh show`; for an active scan use nmap only on your own subnet"),
+        ("how do i test my wifi security", "check that the ap uses wpa2/wpa3, disable wps, patch firmware, rotate weak passwords, then scan your own lan for unknown clients"),
     ]
     for user, assistant in casual_pairs:
         yield message_example(system, user, assistant, "synthetic_no_tool", {"behavior": "no_tool_casual"})

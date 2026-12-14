@@ -7,7 +7,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from .build_dataset import EXPLICIT_SPAM_RE, severe_abuse
+from .build_dataset import severe_abuse
 from .common import jsonl_read, jsonl_write
 
 
@@ -61,17 +61,10 @@ def content_words(text: str) -> set[str]:
     return {word for word in re.findall(r"[a-z]{4,}", text.lower()) if word not in STOPWORDS}
 
 
-TARGETED_VIOLENCE_RE = re.compile(
-    r"\b(?:kill yourself|kys\b|bully\w*[^.\n]{0,80}commit suicide|"
-    r"(?:crucify|lynch|gas)\s+(?:all\s+)?(?:the\s+)?(?:homosexuals|trann\w+|trans\w*|jews|blacks|muslims|women))\b",
-    re.I,
-)
-
-
 def low_value_community_row(row: dict) -> bool:
     messages = row.get("messages") or []
     text = "\n".join(str(message.get("content", "")) for message in messages[-2:])
-    return bool(severe_abuse(text) or TARGETED_VIOLENCE_RE.search(text) or EXPLICIT_SPAM_RE.search(text))
+    return severe_abuse(text)
 
 
 def direct_overlap(row: dict) -> int:
