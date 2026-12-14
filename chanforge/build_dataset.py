@@ -792,7 +792,7 @@ def main() -> None:
     wiki_rows = wiki_rows[: args.max_wiki_examples]
 
     meme_rows = []
-    meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl"]
+    meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl", "data/raw/knowyourmeme_oldest.jsonl"]
     source_meme_rows = []
     seen_meme_urls = set()
     for meme_path in meme_paths:
