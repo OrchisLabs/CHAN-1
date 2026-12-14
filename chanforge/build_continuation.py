@@ -83,7 +83,16 @@ def main() -> None:
         return any(term in title for term in priority_meme_terms)
 
     selected = []
-    selected.extend(row for row in rows if (row.get("source") or "").startswith("synthetic_"))
+    synthetic_repeat = {
+        "synthetic_no_tool": 2,
+        "synthetic_code_answer": 2,
+        "synthetic_memory": 2,
+        "synthetic_tool_roundtrip": 3,
+    }
+    for row in rows:
+        source = row.get("source") or ""
+        if source.startswith("synthetic_"):
+            selected.extend([row] * synthetic_repeat.get(source, 1))
     selected.extend(row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in priority_repos)
     selected.extend(sample([row for row in rows if row.get("source") == "mediawiki"], args.wiki, rng))
     meme_rows = [row for row in rows if row.get("source") == "knowyourmeme"]
