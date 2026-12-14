@@ -51,6 +51,43 @@ python3 -m chanforge.mine_github \
   --out data/raw/pebble_os_code.jsonl
 
 python3 -m chanforge.mine_github \
+  --query 'topic:pebble' \
+  --query 'topic:pebble-watchface' \
+  --query 'pebble watchface language:C' \
+  --query 'pebble app language:C' \
+  --query 'pebble timeline language:JavaScript' \
+  --query 'pebble-sdk' \
+  --max-repos-per-query "${PEBBLE_ALL_REPOS_PER_QUERY:-40}" \
+  --max-files-per-repo "${PEBBLE_ALL_FILES_PER_REPO:-25}" \
+  --max-file-chars 16000 \
+  --max-archive-mb 25 \
+  --mode zip \
+  --delay 8 \
+  --out data/raw/github_code_pebble_all.jsonl
+
+python3 -m chanforge.scrape_rebble_store \
+  --min-hearts "${PEBBLE_STORE_MIN_HEARTS:-50}" \
+  --catalog-out data/raw/pebble_store_catalog.jsonl \
+  --code-out data/raw/pebble_store_code.jsonl \
+  --max-files-per-repo "${PEBBLE_STORE_FILES_PER_REPO:-25}" \
+  --max-file-chars 14000
+
+python3 -m chanforge.scrape_knowyourmeme \
+  --max-pages "${KYM_PAGES:-800}" \
+  --delay "${KYM_DELAY:-0.5}" \
+  --out data/raw/knowyourmeme.jsonl
+
+python3 -m chanforge.mine_github \
+  --no-search \
+  --seed-user HenryTheAddict \
+  --seed-user nubbybubby \
+  --max-files-per-repo "${USER_FILES_PER_REPO:-30}" \
+  --max-file-chars 16000 \
+  --max-archive-mb 30 \
+  --mode zip \
+  --out data/raw/github_code_users.jsonl
+
+python3 -m chanforge.mine_github \
   --no-search \
   --seed-repo processing/p5.js-web-editor \
   --seed-repo TriliumNext/Trilium \

@@ -9,3 +9,4 @@ deps/
 Modelfile
 *.gguf
 blueprint-plan.md
+Modelfile.*

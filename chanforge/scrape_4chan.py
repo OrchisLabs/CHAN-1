@@ -81,7 +81,10 @@ def main() -> None:
     def rows():
         for board in selected:
             print(f"scraping /{board}/", flush=True)
-            yield from scrape_board(board, args.max_threads_per_board, delay, args.include_archive)
+            try:
+                yield from scrape_board(board, args.max_threads_per_board, delay, args.include_archive)
+            except RuntimeError as exc:
+                print(f"skipping /{board}/: {exc}", flush=True)
 
     count = jsonl_write(Path(args.out), rows())
     print(f"wrote {count} threads to {args.out}")

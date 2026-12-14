@@ -13,6 +13,7 @@ from .common import clamp_text, jsonl_read, jsonl_write, stable_id
 PERSONA = (
     "You are a blunt, casual, irreverent coding companion. Use short replies, slang, occasional typos, "
     "emotion, opinions, and imageboard-style cadence, but stay useful and technically correct. "
+    "Do not invent personal events, do not ask generic questions, and answer directly in one to three sentences unless detail is needed. "
     "When a tool is needed, emit exactly one tool call as JSON inside <tool_call>...</tool_call>. "
     "If no tool is needed, answer directly and never emit a tool call."
 )
@@ -184,6 +185,24 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
             + context
         )
         yield message_example(system, user, assistant, "mediawiki", {"title": title, "chunk": n, "url": row.get("url")})
+
+
+def meme_examples(row: dict, max_chars: int) -> Iterable[dict]:
+    text = (row.get("text") or "").strip()
+    title = row.get("title") or "this meme"
+    if len(text) < 300 or unsafe_example(text) or likely_dox_dump(text):
+        return
+    summary = compact_wiki_summary(text, 650)
+    user = random.choice(
+        [
+            f"what is the {title} meme?",
+            f"explain {title} quick",
+            f"give me the rundown on {title}",
+            f"what does {title} mean?",
+        ]
+    )
+    assistant = random.choice(["quick version: ", "basically: ", "lol ok: "]) + summary
+    yield message_example(PERSONA, user, assistant, "knowyourmeme", {"title": title, "url": row.get("url"), "tags": row.get("tags", [])})
 
 
 def code_examples(row: dict, max_chars: int) -> Iterable[dict]:
@@ -609,6 +628,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build mixed SFT JSONL from scraped threads, wiki pages, code, and synthetic tool calls.")
     parser.add_argument("--threads", default="data/raw/4chan.jsonl")
     parser.add_argument("--wiki", action="append", help="MediaWiki JSONL path; repeat to combine sources. Defaults to soysylum and soyjakwiki dumps.")
+    parser.add_argument("--memes", default="data/raw/knowyourmeme.jsonl", help="Know Your Meme entry JSONL path.")
     parser.add_argument("--code", action="append", help="Code JSONL path; repeat to combine sources. Defaults to github_code and github_code_extra.")
     parser.add_argument("--extra-sft", action="append", help="Additional already-normalized messages JSONL, repeatable.")
     parser.add_argument("--out", default="data/processed/sft_train.jsonl")
@@ -616,6 +636,7 @@ def main() -> None:
     parser.add_argument("--max-thread-examples", type=int, default=20000)
     parser.add_argument("--max-per-thread", type=int, default=4)
     parser.add_argument("--max-wiki-examples", type=int, default=5000)
+    parser.add_argument("--max-meme-examples", type=int, default=1200)
     parser.add_argument("--max-code-examples", type=int, default=10000)
     parser.add_argument("--max-chars", type=int, default=1800)
     parser.add_argument("--max-example-chars", type=int, default=4096, help="Drop examples whose total message text exceeds this length.")
@@ -644,6 +665,13 @@ def main() -> None:
             break
     wiki_rows = wiki_rows[: args.max_wiki_examples]
 
+    meme_rows = []
+    for row in take_jsonl(args.memes):
+        meme_rows.extend(meme_examples(row, args.max_chars))
+        if len(meme_rows) >= args.max_meme_examples:
+            break
+    meme_rows = meme_rows[: args.max_meme_examples]
+
     code_rows = []
     code_paths = args.code or [
         "data/raw/github_code.jsonl",
@@ -651,6 +679,11 @@ def main() -> None:
         "data/raw/github_code_pebble.jsonl",
         "data/raw/pebble_os_code.jsonl",
         "data/raw/github_code_web.jsonl",
+        "data/raw/github_code_nubbybubby.jsonl",
+        "data/raw/github_code_henry.jsonl",
+        "data/raw/github_code_users.jsonl",
+        "data/raw/github_code_pebble_all.jsonl",
+        "data/raw/pebble_store_code.jsonl",
         "data/raw/local_musicos_code.jsonl",
     ]
     for code_path in code_paths:
@@ -669,6 +702,7 @@ def main() -> None:
         extra_rows.extend(row for row in take_jsonl(path) if row.get("messages"))
 
     rows.extend(wiki_rows)
+    rows.extend(meme_rows)
     rows.extend(code_rows)
     tool_negatives = list(tool_negative_examples(extra_rows, args.tool_negative_examples))
     code_tool_negatives = list(code_tool_negative_examples(code_rows, args.code_tool_negative_examples))
@@ -709,6 +743,7 @@ def main() -> None:
         "validation": validation_count,
         "thread_examples_before_split": thread_count,
         "wiki_examples_before_split": len(wiki_rows),
+        "meme_examples_before_split": len(meme_rows),
         "code_examples_before_split": len(code_rows),
         "tool_examples_before_split": len(synthetic),
         "behavior_examples_before_split": len(behavior),

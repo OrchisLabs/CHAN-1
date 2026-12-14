@@ -165,6 +165,7 @@ def main() -> None:
     parser.add_argument("--out", default="data/raw/github_code.jsonl")
     parser.add_argument("--query", action="append", help="GitHub search query; repeat for multiple queries.")
     parser.add_argument("--seed-repo", action="append", help="owner/name repository to include directly.")
+    parser.add_argument("--seed-user", action="append", help="GitHub user whose owner repositories should be included.")
     parser.add_argument("--no-search", action="store_true", help="Only scan --seed-repo repositories.")
     parser.add_argument("--max-repos-per-query", type=int, default=3)
     parser.add_argument("--max-files-per-repo", type=int, default=80)
@@ -186,6 +187,21 @@ def main() -> None:
             print(f"search failed: {exc}")
         if i + 1 < len(queries):
             time.sleep(args.delay)
+
+    for user in args.seed_user or []:
+        print(f"user repos: {user}", flush=True)
+        try:
+            for page in range(1, 4):
+                batch = github_json(f"https://api.github.com/users/{quote(user)}/repos?per_page=100&type=owner&sort=updated&page={page}", token)
+                if not batch:
+                    break
+                for repo in batch:
+                    if repo.get("size", 0) > 0:
+                        repos[repo["full_name"]] = repo
+                if len(batch) < 100:
+                    break
+        except Exception as exc:
+            print(f"user repo lookup failed for {user}: {exc}")
 
     for full_name in args.seed_repo or []:
         if full_name not in repos:

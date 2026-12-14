@@ -34,11 +34,12 @@ def main() -> None:
     parser.add_argument("--validation-out", default="data/processed/continuation_validation.jsonl")
     parser.add_argument("--focus-code", type=int, default=1200)
     parser.add_argument("--wiki", type=int, default=800)
+    parser.add_argument("--memes", type=int, default=500)
     parser.add_argument("--other-code", type=int, default=200)
-    parser.add_argument("--archive", type=int, default=300)
-    parser.add_argument("--thread", type=int, default=300)
-    parser.add_argument("--openhermes", type=int, default=400)
-    parser.add_argument("--glaive", type=int, default=400)
+    parser.add_argument("--archive", type=int, default=1200)
+    parser.add_argument("--thread", type=int, default=1000)
+    parser.add_argument("--openhermes", type=int, default=250)
+    parser.add_argument("--glaive", type=int, default=350)
     parser.add_argument("--tool-negatives", type=int, default=200)
     parser.add_argument("--code-tool-negatives", type=int, default=300)
     parser.add_argument("--seed", type=int, default=17)
@@ -46,7 +47,16 @@ def main() -> None:
     rng = random.Random(args.seed)
 
     rows = list(jsonl_read(args.train))
-    repos = focus_repos(["data/raw/github_code_pebble.jsonl", "data/raw/pebble_os_code.jsonl", "data/raw/github_code_web.jsonl"])
+    repos = focus_repos([
+        "data/raw/github_code_pebble.jsonl",
+        "data/raw/pebble_os_code.jsonl",
+        "data/raw/github_code_web.jsonl",
+        "data/raw/github_code_nubbybubby.jsonl",
+        "data/raw/github_code_henry.jsonl",
+        "data/raw/github_code_users.jsonl",
+        "data/raw/github_code_pebble_all.jsonl",
+        "data/raw/pebble_store_code.jsonl",
+    ])
 
     def is_code(row: dict) -> bool:
         source = row.get("source") or ""
@@ -55,6 +65,7 @@ def main() -> None:
     selected = []
     selected.extend(row for row in rows if (row.get("source") or "").startswith("synthetic_"))
     selected.extend(sample([row for row in rows if row.get("source") == "mediawiki"], args.wiki, rng))
+    selected.extend(sample([row for row in rows if row.get("source") == "knowyourmeme"], args.memes, rng))
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in repos], args.focus_code, rng))
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") not in repos], args.other_code, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "4chan_archive_sft"], args.archive, rng))
