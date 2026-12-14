@@ -148,12 +148,12 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
                 yield message_example(PERSONA, op_text, clamp_text(target, max_chars), "4chan_thread", {"board": row.get("board"), "thread": row.get("thread_id"), "format": "op_reply"})
                 made += 1
                 direct_made += 1
-                if direct_made >= 2:
+                if direct_made >= 3:
                     break
     posts_by_id = {str(post.get("id") or ""): post for post in posts}
     quoted_made = 0
     for reply in posts[1:]:
-        if quoted_made >= 2 or made >= max_per_thread:
+        if quoted_made >= 4 or made >= max_per_thread:
             break
         raw_target = reply.get("text", "").strip()
         quote_ids = list(dict.fromkeys(re.findall(r"^>>(\d+)", raw_target, re.M)))
