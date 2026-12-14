@@ -125,8 +125,9 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
         direct_made = 0
         op_id = str(op.get("id") or "")
         for reply in posts[1:]:
-            target = reply.get("text", "").strip()
-            quote_ids = re.findall(r"^>>(\d+)", target, re.M)
+            raw_target = reply.get("text", "").strip()
+            quote_ids = re.findall(r"^>>(\d+)", raw_target, re.M)
+            target = re.sub(r"^(?:>>\d+\s*\n)+", "", raw_target).strip()
             if (quote_ids and op_id not in quote_ids) or len(target) > max_chars or low_quality_post(target):
                 continue
             combined = op_text + "\n" + target
