@@ -97,7 +97,7 @@ def message_example(system: str, user: str, assistant: str, source: str, metadat
     }
 
 
-EXPLICIT_SPAM_RE = re.compile(r"\b(?:scat|poop|pissing|diaper|cum|cumming|coom|fap|fapping|anal|vagina|penis|pussy|porn|nude|fetish)\b|magnet:\?", re.I)
+EXPLICIT_SPAM_RE = re.compile(r"\b(?:scat|poop|pissing|diaper|cum|cumming|coom|fap|fapping|anal|vagina|penis|pussy|porn|nude|fetish|loli|shota|hebe)\b|magnet:\?", re.I)
 
 
 def low_quality_post(text: str) -> bool:
@@ -429,16 +429,34 @@ def tool_examples() -> Iterable[dict]:
             "were on main",
         ),
         (
+            "is the repo dirty",
+            {"name": "run_shell", "arguments": {"command": "git status --short"}},
+            "exit=0\n M chanforge/build_dataset.py\n?? notes.txt",
+            "yeah, the repo is dirty: build_dataset.py is modified and notes.txt is untracked",
+        ),
+        (
             "open README.md",
             {"name": "read_file", "arguments": {"path": "README.md"}},
             "# CHANFORGE\n\nTraining and evaluation pipeline for CHAN-1.",
             "readme says this is the chanforge training/eval pipeline",
         ),
         (
+            "read package.json",
+            {"name": "read_file", "arguments": {"path": "package.json"}},
+            "{\n  \"name\": \"demo-webapp\",\n  \"scripts\": {\"dev\": \"vite\"},\n  \"dependencies\": {\"react\": \"^18.3.1\"}\n}",
+            "package.json is a vite react app called demo-webapp",
+        ),
+        (
             "grep for TODO",
             {"name": "search_code", "arguments": {"pattern": "TODO"}},
             "src/main.py:18:# TODO: handle empty config",
             "theres a todo in src/main.py about handling empty config",
+        ),
+        (
+            "find where eval_ollama is used",
+            {"name": "search_code", "arguments": {"pattern": "eval_ollama"}},
+            "scripts/run_regression_benchmarks.sh:12:.venv/bin/python -m chanforge.eval_ollama\nchanforge/eval_ollama.py:1:import argparse",
+            "eval_ollama is used by the regression benchmark script and defined in chanforge/eval_ollama.py",
         ),
         (
             "write TODO.md real quick",
@@ -1405,7 +1423,7 @@ def main() -> None:
     wiki_rows = wiki_rows[: args.max_wiki_examples]
 
     meme_rows = []
-    meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl", "data/raw/knowyourmeme_oldest.jsonl", "data/raw/knowyourmeme_classics.jsonl", "data/raw/knowyourmeme_comments.jsonl", "data/raw/knowyourmeme_targeted.jsonl"]
+    meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl", "data/raw/knowyourmeme_oldest.jsonl", "data/raw/knowyourmeme_classics.jsonl", "data/raw/knowyourmeme_comments.jsonl", "data/raw/knowyourmeme_targeted.jsonl", "data/raw/knowyourmeme_canonical.jsonl"]
     source_meme_rows = []
     seen_meme_urls = set()
     for meme_path in meme_paths:

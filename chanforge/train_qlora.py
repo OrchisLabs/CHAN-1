@@ -68,6 +68,7 @@ def main() -> None:
     parser.add_argument("--adapter", help="Existing LoRA adapter to continue training instead of starting a fresh adapter.")
     parser.add_argument("--max-steps", type=int, default=-1)
     parser.add_argument("--no-4bit", action="store_true", help="Disable QLoRA quantization for CPU/small-model smoke tests.")
+    parser.add_argument("--group-by-length", action="store_true", help="Group similar-length training rows to reduce padding when batch size is greater than one.")
     args = parser.parse_args()
 
     tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
@@ -138,6 +139,7 @@ def main() -> None:
         report_to=[],
         remove_unused_columns=False,
         dataloader_num_workers=2,
+        group_by_length=args.group_by_length,
     )
     trainer = Trainer(
         model=model,

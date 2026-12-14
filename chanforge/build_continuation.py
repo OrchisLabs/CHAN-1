@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -41,6 +42,39 @@ def sample(rows: list[dict], count: int, rng: random.Random) -> list[dict]:
     rows = list(rows)
     rng.shuffle(rows)
     return rows[:count]
+
+
+STOPWORDS = set("the a an and or but to of in on for with is are was were be been it its this that you your i me my we they he she not no do does did can could would should what who why how when where if then than so just really have has had".split())
+
+
+def content_words(text: str) -> set[str]:
+    return {word for word in re.findall(r"[a-z]{4,}", text.lower()) if word not in STOPWORDS}
+
+
+def direct_overlap(row: dict) -> int:
+    messages = row.get("messages") or []
+    if len(messages) < 2:
+        return 0
+    user = str(messages[-2].get("content", "")).replace("reply to this anon post", "")
+    answer = str(messages[-1].get("content", ""))
+    return len(content_words(user) & content_words(answer))
+
+
+def sample_relevant_direct(rows: list[dict], count: int, rng: random.Random) -> list[dict]:
+    overlapping = [row for row in rows if direct_overlap(row) > 0]
+    non_overlapping = [row for row in rows if direct_overlap(row) == 0]
+    rng.shuffle(overlapping)
+    rng.shuffle(non_overlapping)
+    overlapping_count = min(len(overlapping), int(count * 0.75))
+    non_overlapping_count = min(len(non_overlapping), count - overlapping_count)
+    selected_rows = overlapping[:overlapping_count] + non_overlapping[:non_overlapping_count]
+    if len(selected_rows) < count:
+        used = {row.get("id") for row in selected_rows}
+        remainder = [row for row in rows if row.get("id") not in used]
+        rng.shuffle(remainder)
+        selected_rows.extend(remainder[: count - len(selected_rows)])
+    rng.shuffle(selected_rows)
+    return selected_rows[:count]
 
 
 def loosen_direct_prompt(row: dict, rng: random.Random) -> dict:
@@ -149,7 +183,13 @@ def main() -> None:
     meme_rows = [row for row in rows if row.get("source") == "knowyourmeme" and not holdout3_meme(row)]
     priority_memes = [row for row in meme_rows if priority_meme(row)]
     priority_ids = {row["id"] for row in priority_memes}
-    selected.extend(priority_memes)
+    for row in priority_memes:
+        selected.append(row)
+        if (row.get("metadata") or {}).get("format") == "direct":
+            for repeat_index in range(2):
+                repeated = dict(row)
+                repeated["id"] = f"{row.get('id', 'meme')}-repeat{repeat_index + 1}"
+                selected.append(repeated)
     selected.extend(sample([row for row in meme_rows if row["id"] not in priority_ids], args.memes, rng))
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in repos and (row.get("metadata") or {}).get("repo") not in priority_repos], args.focus_code, rng))
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") not in repos], args.other_code, rng))
@@ -159,7 +199,7 @@ def main() -> None:
     indirect_thread_rows = [row for row in thread_rows if (row.get("metadata") or {}).get("format") != "direct_reply"]
     direct_ratio = max(0.0, min(1.0, args.direct_thread_ratio))
     direct_thread_count = min(len(direct_thread_rows), int(args.thread * direct_ratio)) if direct_thread_rows else 0
-    selected.extend(loosen_direct_prompt(row, rng) for row in sample(direct_thread_rows, direct_thread_count, rng))
+    selected.extend(loosen_direct_prompt(row, rng) for row in sample_relevant_direct(direct_thread_rows, direct_thread_count, rng))
     selected.extend(sample(indirect_thread_rows, args.thread - direct_thread_count, rng))
     openhermes_rows = [row for row in rows if row.get("source") == "openhermes"]
     concise_openhermes = [
