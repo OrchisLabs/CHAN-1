@@ -68,7 +68,7 @@ def build_index(paths: list[str], db_path: str, chunk_chars: int = 2400) -> int:
 
 
 QUESTION_STOPWORDS = {
-    "a", "about", "an", "and", "are", "be", "can", "does", "do", "give", "i", "im", "imageboard", "in", "is", "it", "lazy", "like", "me", "mean", "meme", "memes", "of", "on", "please", "quick", "rundown", "say", "slang", "tell", "the", "to", "was", "what", "whats", "who", "wiki", "with", "you",
+    "a", "about", "an", "and", "are", "be", "can", "does", "do", "explain", "give", "i", "im", "imageboard", "in", "is", "it", "lazy", "like", "me", "mean", "meme", "memes", "of", "on", "please", "quick", "rundown", "say", "slang", "tell", "the", "to", "was", "what", "whats", "who", "wiki", "with", "you",
 }
 
 
@@ -106,7 +106,7 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
         if redirect:
             target, source = redirect
             rows = db.execute(
-                "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank, source FROM pages WHERE LOWER(title) = LOWER(?) AND source = ? LIMIT 1",
+                "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank, source FROM pages WHERE LOWER(title) = LOWER(?) AND source = ? ORDER BY rowid ASC LIMIT 1",
                 (target, source),
             ).fetchall()
             if rows:
@@ -134,7 +134,7 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
         if best_exact or best_contained or best_overlap <= -max(1, min(len(terms), 2)):
             try:
                 direct_rows = db.execute(
-                    "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank, source FROM pages WHERE title = ? AND source = ? LIMIT 1",
+                    "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank, source FROM pages WHERE title = ? AND source = ? ORDER BY rowid ASC LIMIT 1",
                     (best["title"], best["source"]),
                 ).fetchall()
             except sqlite3.Error:
