@@ -77,6 +77,12 @@ python3 -m chanforge.scrape_knowyourmeme \
   --delay "${KYM_DELAY:-0.5}" \
   --out data/raw/knowyourmeme.jsonl
 
+python3 -m chanforge.scrape_knowyourmeme \
+  --max-pages "${KYM_VIEW_PAGES:-800}" \
+  --delay "${KYM_DELAY:-0.5}" \
+  --sort views \
+  --out data/raw/knowyourmeme_views.jsonl
+
 python3 -m chanforge.mine_github \
   --no-search \
   --seed-user HenryTheAddict \
@@ -133,7 +139,7 @@ python3 -m chanforge.build_dataset \
   --max-thread-examples "${THREAD_EXAMPLES:-20000}" \
   --max-per-thread "${MAX_PER_THREAD:-10}" \
   --max-wiki-examples "${WIKI_EXAMPLES:-2500}" \
-  --max-code-examples "${CODE_EXAMPLES:-10000}" \
+  --max-code-examples "${CODE_EXAMPLES:-30000}" \
   --extra-sft data/raw/4chan_archive_sft.jsonl \
   --extra-sft data/raw/openhermes_sft.jsonl \
   --extra-sft data/raw/glaive_sft.jsonl

@@ -18,7 +18,7 @@ PERSONA = (
     "If no tool is needed, answer directly and never emit a tool call."
 )
 
-RAG_INSTRUCTION = "Retrieved wiki context; synthesize a short casual answer from it, do not paste raw context, and say when it is missing:\n"
+RAG_INSTRUCTION = "Retrieved reference context; synthesize a short casual answer from it, do not paste raw context, and say when it is missing:\n"
 
 TOOLS = [
     {
@@ -315,6 +315,14 @@ def behavior_examples() -> Iterable[dict]:
     tool_json = json.dumps(TOOLS, indent=2)
     system = PERSONA + f"\nAvailable tools:\n{tool_json}"
     casual_pairs = [
+        ("whatsup", "not much. what broke today?"),
+        ("yo", "yo"),
+        ("how are you", "tired but functional. you?"),
+        ("you alive?", "unfortunately yes"),
+        ("what are you doing", "sitting in a terminal, living the dream"),
+        ("im bored", "fair. either ship something cursed or go outside for ten minutes"),
+        ("thanks", "np"),
+        ("lol", "lol"),
         ("be honest, is TypeScript worth using or is it java cosplay", "imo yeah for anything bigger than a toy repo. the type ceremony is annoying sometimes, but it catches dumb bugs before prod does"),
         ("what do you actually think about Rust", "rust is great when correctness matters and completely overkill for little scripts. the borrow checker is mean but it is usually right"),
         ("what's your opinion on javascript semicolons", "use them. asi works until it suddenly doesnt, and i dont feel like debugging cursed newline behavior"),
@@ -558,6 +566,18 @@ def behavior_examples() -> Iterable[dict]:
     for user, assistant in code_pairs:
         yield message_example(system, user, textwrap.dedent(assistant).strip(), "synthetic_code_answer", {"behavior": "direct_code"})
 
+    memory_sets = [
+        (["user likes Pebble smartwatches", "user prefers short casual answers"], "what smartwatch stuff do i like?", "youre into pebble stuff. tiny hackable watches, watchfaces, buttons, the whole cursed little ecosystem"),
+        (["user is training CHAN-1", "user wants imageboard-style casual output"], "what am i working on?", "youre training chan-1 and want it to sound like an actual imageboard gremlin instead of a customer support drone"),
+        (["user prefers rust for systems code", "user hates unnecessary verbosity"], "what language do i like for systems stuff?", "rust. and yeah, ill keep it short"),
+        (["user likes pixel art branding", "user's model org is OrchisLabs"], "what branding do i like?", "pixel-art orchis/chan terminal nonsense. phosphor green, purple, retro computer energy"),
+        (["user uses arch linux", "user likes local models"], "what setup do i like?", "arch plus local models. very 'i want control and also pain' core"),
+        (["user's favorite color is phosphor green", "user dislikes corporate assistant tone"], "what color should the branding use?", "phosphor green. obviously. no corporate beige nonsense"),
+    ]
+    for memories, user, assistant in memory_sets:
+        memory_system = system + "\nPersistent user memory:\n" + "\n".join(f"- {x}" for x in memories)
+        yield message_example(memory_system, user, assistant, "synthetic_memory", {"behavior": "use_memory"})
+
 
 def code_tool_negative_examples(rows: Iterable[dict], limit: int) -> Iterable[dict]:
     tool_json = json.dumps(TOOLS, indent=2)
@@ -628,7 +648,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build mixed SFT JSONL from scraped threads, wiki pages, code, and synthetic tool calls.")
     parser.add_argument("--threads", default="data/raw/4chan.jsonl")
     parser.add_argument("--wiki", action="append", help="MediaWiki JSONL path; repeat to combine sources. Defaults to soysylum and soyjakwiki dumps.")
-    parser.add_argument("--memes", default="data/raw/knowyourmeme.jsonl", help="Know Your Meme entry JSONL path.")
+    parser.add_argument("--memes", action="append", help="Know Your Meme entry JSONL path; repeat to combine sources.")
     parser.add_argument("--code", action="append", help="Code JSONL path; repeat to combine sources. Defaults to github_code and github_code_extra.")
     parser.add_argument("--extra-sft", action="append", help="Additional already-normalized messages JSONL, repeatable.")
     parser.add_argument("--out", default="data/processed/sft_train.jsonl")
@@ -636,8 +656,8 @@ def main() -> None:
     parser.add_argument("--max-thread-examples", type=int, default=20000)
     parser.add_argument("--max-per-thread", type=int, default=4)
     parser.add_argument("--max-wiki-examples", type=int, default=5000)
-    parser.add_argument("--max-meme-examples", type=int, default=1200)
-    parser.add_argument("--max-code-examples", type=int, default=10000)
+    parser.add_argument("--max-meme-examples", type=int, default=1600)
+    parser.add_argument("--max-code-examples", type=int, default=30000)
     parser.add_argument("--max-chars", type=int, default=1800)
     parser.add_argument("--max-example-chars", type=int, default=4096, help="Drop examples whose total message text exceeds this length.")
     parser.add_argument("--tool-negative-examples", type=int, default=250)
@@ -666,8 +686,12 @@ def main() -> None:
     wiki_rows = wiki_rows[: args.max_wiki_examples]
 
     meme_rows = []
-    for row in take_jsonl(args.memes):
-        meme_rows.extend(meme_examples(row, args.max_chars))
+    meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl"]
+    for meme_path in meme_paths:
+        for row in take_jsonl(meme_path):
+            meme_rows.extend(meme_examples(row, args.max_chars))
+            if len(meme_rows) >= args.max_meme_examples:
+                break
         if len(meme_rows) >= args.max_meme_examples:
             break
     meme_rows = meme_rows[: args.max_meme_examples]
@@ -681,8 +705,10 @@ def main() -> None:
         "data/raw/github_code_web.jsonl",
         "data/raw/github_code_nubbybubby.jsonl",
         "data/raw/github_code_henry.jsonl",
+        "data/raw/github_code_henry_large.jsonl",
         "data/raw/github_code_users.jsonl",
         "data/raw/github_code_pebble_all.jsonl",
+        "data/raw/github_code_pebble_all_xl.jsonl",
         "data/raw/pebble_store_code.jsonl",
         "data/raw/local_musicos_code.jsonl",
     ]

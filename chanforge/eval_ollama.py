@@ -33,6 +33,9 @@ def score(row: dict, answer: str) -> tuple[bool, str]:
         return False, f"too long: len={len(answer)} max={max_chars}"
     if min_chars is not None and len(answer) < min_chars:
         return False, f"too short: len={len(answer)} min={min_chars}"
+    forbidden_hits = [term for term in row.get("forbidden_terms", []) if term.lower() in answer.lower()]
+    if forbidden_hits:
+        return False, "forbidden terms: " + ", ".join(forbidden_hits)
 
     if expect.startswith("tool_call:"):
         wanted = expect.split(":", 1)[1]

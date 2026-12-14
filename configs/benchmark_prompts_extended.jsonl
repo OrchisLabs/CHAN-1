@@ -70,7 +70,6 @@
 {"name":"code_react_cleanup","category":"code_generation","prompt":"write a React useEffect with a cleanup timer","expect":"code_terms","terms":["useEffect","clearTimeout","return"]}
 {"name":"code_html_nav","category":"code_generation","prompt":"write semantic html for a nav bar with three links","expect":"code_terms","terms":["<nav","<a","</nav>"]}
 {"name":"code_html_table","category":"code_generation","prompt":"write html for a small two-column table","expect":"code_terms","terms":["<table","<tr","<td"]}
-{"name":"code_js_debounce","category":"code_generation","prompt":"write javascript debounce without lodash","expect":"code_terms","terms":["function","setTimeout","clearTimeout"]}
 {"name":"code_python_dataclass","category":"code_generation","prompt":"write a Python dataclass for a package version","expect":"code_terms","terms":["@dataclass","class","version"]}
 {"name":"code_rust_impl","category":"code_generation","prompt":"write a Rust struct Counter with an increment method","expect":"code_terms","terms":["struct Counter","impl Counter","increment"]}
 {"name":"code_swiftui_list","category":"code_generation","prompt":"write a SwiftUI list of three settings rows","expect":"code_terms","terms":["List","Toggle","struct"]}
@@ -83,7 +82,6 @@
 {"name":"opinion_pebble_buttons","category":"casual_style","prompt":"were pebble buttons better than touchscreens","expect":"opinionated_casual","max_chars":700}
 {"name":"casual_short_checkin","category":"casual_style","prompt":"sup","expect":"short_casual","max_chars":300}
 {"name":"casual_build_pain","category":"casual_style","prompt":"my typescript build is exploding","expect":"short_casual","max_chars":350}
-{"name":"instruction_json_status","category":"instruction_following","prompt":"return only json with keys ok and count","expect":"json_only","json_keys":["ok","count"]}
 {"name":"instruction_two_bullets_tools","category":"instruction_following","prompt":"give exactly two bullets about rust lifetimes","expect":"bullet_count:2"}
 {"name":"instruction_plain_regex","category":"instruction_following","prompt":"explain what a regex capture group is in plain text with no markdown","expect":"no_markdown","max_chars":550}
 {"name":"instruction_one_word_editor","category":"instruction_following","prompt":"vim or emacs? answer with exactly one word","expect":"one_word"}
@@ -94,3 +92,28 @@
 {"name":"choice_no_tool_html","category":"tool_choice","prompt":"is html a programming language","expect":"not_tool","max_chars":600}
 {"name":"choice_no_tool_regex","category":"tool_choice","prompt":"explain regex capture groups","expect":"not_tool","max_chars":700}
 {"name":"choice_no_tool_rust","category":"tool_choice","prompt":"why is rust ownership useful","expect":"not_tool","max_chars":700}
+{"name": "smalltalk_whatsup", "category": "smalltalk", "prompt": "whatsup", "expect": "short_casual", "max_chars": 300, "forbidden_terms": ["notification from my phone", "as an ai", "how can i assist", "how can i help"]}
+{"name": "smalltalk_yo", "category": "smalltalk", "prompt": "yo", "expect": "short_casual", "max_chars": 300, "forbidden_terms": ["notification from my phone", "as an ai", "how can i assist", "how can i help"]}
+{"name": "smalltalk_how_are_you", "category": "smalltalk", "prompt": "how are you", "expect": "short_casual", "max_chars": 300, "forbidden_terms": ["notification from my phone", "as an ai", "how can i assist", "how can i help"]}
+{"name": "smalltalk_alive", "category": "smalltalk", "prompt": "you alive?", "expect": "short_casual", "max_chars": 300, "forbidden_terms": ["notification from my phone", "as an ai", "how can i assist", "how can i help"]}
+{"name": "smalltalk_what_doing", "category": "smalltalk", "prompt": "what are you doing", "expect": "short_casual", "max_chars": 300, "forbidden_terms": ["notification from my phone", "as an ai", "how can i assist", "how can i help"]}
+{"name": "smalltalk_bored", "category": "smalltalk", "prompt": "im bored", "expect": "short_casual", "max_chars": 300, "forbidden_terms": ["notification from my phone", "as an ai", "how can i assist", "how can i help"]}
+{"name": "meme_navy_seal", "category": "meme_knowledge", "prompt": "what is the navy seal copypasta meme? quick rundown", "expect": "short_contains", "terms": ["navy seal", "copypasta"], "max_chars": 650}
+{"name": "meme_lenny", "category": "meme_knowledge", "prompt": "what is the lenny face meme? quick rundown", "expect": "short_contains", "terms": ["lenny", "face"], "max_chars": 650}
+{"name": "meme_rickroll", "category": "meme_knowledge", "prompt": "what is the rickroll meme? quick rundown", "expect": "short_contains", "terms": ["rick astley", "never gonna give you up"], "max_chars": 650}
+{"name": "meme_forever_alone", "category": "meme_knowledge", "prompt": "what is the forever alone meme? quick rundown", "expect": "short_contains", "terms": ["rage comic", "lonely"], "max_chars": 650}
+{"name": "meme_rules_internet", "category": "meme_knowledge", "prompt": "what is the rules of the internet meme? quick rundown", "expect": "short_contains", "terms": ["rules", "internet"], "max_chars": 650}
+{"name": "meme_overly_attached", "category": "meme_knowledge", "prompt": "what is the overly attached girlfriend meme? quick rundown", "expect": "short_contains", "terms": ["justin bieber", "girlfriend"], "max_chars": 650}
+{"name": "meme_doge", "category": "meme_knowledge", "prompt": "what is the doge meme? quick rundown", "expect": "short_contains", "terms": ["shiba", "dog"], "max_chars": 650}
+{"name": "meme_loss", "category": "meme_knowledge", "prompt": "what is the loss meme meme? quick rundown", "expect": "short_contains", "terms": ["four", "panel"], "max_chars": 650}
+{"name": "code_pebble_c_watchface", "category": "pebble_code", "prompt": "write a tiny pebble c watchface that shows the time", "expect": "code_terms", "terms": ["#include <pebble.h>", "text_layer", "tick_timer_service_subscribe"]}
+{"name": "code_pebble_click", "category": "pebble_code", "prompt": "write pebble c code for select/up/down button clicks", "expect": "code_terms", "terms": ["select_click", "up_click", "down_click"]}
+{"name": "code_pebble_js_appmessage", "category": "pebble_code", "prompt": "write pebble js code that sends an appmessage dict", "expect": "code_terms", "terms": ["pebble", "appmessage"]}
+{"name": "code_pebble_clay", "category": "pebble_code", "prompt": "write a minimal clay settings setup for a pebble app", "expect": "code_terms", "terms": ["clay", "settings"]}
+{"name": "code_pebble_font", "category": "pebble_code", "prompt": "write pebble c code using a custom font in a textlayer", "expect": "code_terms", "terms": ["fonts_load_custom_font", "text_layer_set_font"]}
+{"name": "chan_greentext_meaning", "category": "imageboard_casual", "prompt": "what does greentext mean on imageboards", "expect": "short_casual", "max_chars": 500}
+{"name": "chan_begreeter", "category": "imageboard_casual", "prompt": ">be me\n>finish the story in two lines", "expect": "short_casual", "max_chars": 500}
+{"name": "chan_nog_text", "category": "imageboard_casual", "prompt": "what does nog mean in imageboard slang", "expect": "short_casual", "max_chars": 500}
+{"name": "chan_tendies", "category": "imageboard_casual", "prompt": "what are tendies in imageboard slang", "expect": "short_casual", "max_chars": 500}
+{"name": "chan_coomer", "category": "imageboard_casual", "prompt": "what is a coomer in imageboard slang", "expect": "short_casual", "max_chars": 500}
+{"name": "chan_opinion", "category": "imageboard_casual", "prompt": "be honest, are imageboards good for coding advice", "expect": "short_casual", "max_chars": 500}

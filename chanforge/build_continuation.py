@@ -32,9 +32,10 @@ def main() -> None:
     parser.add_argument("--validation", default="data/processed/sft_validation_v4.jsonl")
     parser.add_argument("--out", default="data/processed/continuation_train.jsonl")
     parser.add_argument("--validation-out", default="data/processed/continuation_validation.jsonl")
-    parser.add_argument("--focus-code", type=int, default=1200)
+    parser.add_argument("--validation-max", type=int, default=500)
+    parser.add_argument("--focus-code", type=int, default=2000)
     parser.add_argument("--wiki", type=int, default=800)
-    parser.add_argument("--memes", type=int, default=500)
+    parser.add_argument("--memes", type=int, default=800)
     parser.add_argument("--other-code", type=int, default=200)
     parser.add_argument("--archive", type=int, default=1200)
     parser.add_argument("--thread", type=int, default=1000)
@@ -53,8 +54,10 @@ def main() -> None:
         "data/raw/github_code_web.jsonl",
         "data/raw/github_code_nubbybubby.jsonl",
         "data/raw/github_code_henry.jsonl",
+        "data/raw/github_code_henry_large.jsonl",
         "data/raw/github_code_users.jsonl",
         "data/raw/github_code_pebble_all.jsonl",
+        "data/raw/github_code_pebble_all_xl.jsonl",
         "data/raw/pebble_store_code.jsonl",
     ])
 
@@ -77,7 +80,9 @@ def main() -> None:
 
     rng.shuffle(selected)
     train_count = jsonl_write(args.out, selected)
-    validation_rows = jsonl_read(args.validation)
+    validation_rows = list(jsonl_read(args.validation))
+    if len(validation_rows) > args.validation_max:
+        validation_rows = sample(validation_rows, args.validation_max, rng)
     validation_count = jsonl_write(args.validation_out, validation_rows)
     stats = {
         "train": train_count,

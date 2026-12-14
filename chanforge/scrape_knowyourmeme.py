@@ -29,12 +29,13 @@ def fetch(url: str, timeout: int = 40) -> str:
         return response.read().decode("utf-8", "replace")
 
 
-def meme_urls(limit: int) -> list[str]:
+def meme_urls(limit: int, sort: str = "newest") -> list[str]:
     urls = []
     seen = set()
     page = 1
     while len(urls) < limit and page <= 200:
-        index_url = "https://knowyourmeme.com/memes" if page == 1 else f"https://knowyourmeme.com/memes/page/{page}"
+        suffix = "" if sort == "newest" else f"?sort={sort}"
+        index_url = ("https://knowyourmeme.com/memes" if page == 1 else f"https://knowyourmeme.com/memes/page/{page}") + suffix
         try:
             soup = BeautifulSoup(fetch(index_url), "html.parser")
         except Exception as exc:
@@ -104,9 +105,10 @@ def main() -> None:
     parser.add_argument("--out", default="data/raw/knowyourmeme.jsonl")
     parser.add_argument("--max-pages", type=int, default=1000)
     parser.add_argument("--delay", type=float, default=1.0)
+    parser.add_argument("--sort", default="newest", choices=["newest", "views", "oldest", "chronological", "reverse-chronological", "comments"])
     args = parser.parse_args()
 
-    urls = meme_urls(args.max_pages)
+    urls = meme_urls(args.max_pages, args.sort)
     print(f"found {len(urls)} meme entry urls", flush=True)
     rows = []
     for index, url in enumerate(urls, 1):

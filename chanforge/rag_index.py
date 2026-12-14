@@ -111,7 +111,7 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build a local sqlite FTS retrieval index over wiki JSONL files.")
-    parser.add_argument("paths", nargs="*", default=["data/raw/mediawiki.jsonl", "data/raw/soyjakwiki.jsonl"])
+    parser.add_argument("paths", nargs="*", default=["data/raw/mediawiki.jsonl", "data/raw/soyjakwiki.jsonl", "data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl"])
     parser.add_argument("--db", default="data/processed/wiki_rag.sqlite")
     args = parser.parse_args()
     Path(args.db).parent.mkdir(parents=True, exist_ok=True)
