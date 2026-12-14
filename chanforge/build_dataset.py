@@ -275,6 +275,11 @@ def tool_examples() -> Iterable[dict]:
         "pytest -m 'not slow'": ["run the tests but only the fast ones", "fast tests only pls"],
         "ls -la": ["what files are in here", "show the project root files"],
         "rg --files | head -50": ["what source files exist", "list some repo files"],
+        "pwd": ["what directory are we in", "where are we right now"],
+        "df -h": ["check disk space", "how much disk is left"],
+        "uname -a": ["what kernel is this", "what system is this"],
+        "nvidia-smi": ["check gpu usage", "is the gpu busy"],
+        "git branch --show-current": ["what branch are we on", "current git branch pls"],
     }.items():
         scenarios.extend((prompt, "run_shell", {"command": command}) for prompt in prompts)
 
@@ -374,6 +379,24 @@ def tool_examples() -> Iterable[dict]:
             {"name": "run_shell", "arguments": {"command": "ls -la"}},
             "exit=0\nREADME.md\npyproject.toml\nsrc\ntests",
             "the root has readme.md, pyproject.toml, src, and tests",
+        ),
+        (
+            "what directory are we in",
+            {"name": "run_shell", "arguments": {"command": "pwd"}},
+            "exit=0\n/home/ubuntu/repos/chanforge",
+            "were in /home/ubuntu/repos/chanforge",
+        ),
+        (
+            "check disk space",
+            {"name": "run_shell", "arguments": {"command": "df -h"}},
+            "exit=0\n/dev/root 232G 61G 172G 27% /",
+            "theres 172g free on root, plenty of room",
+        ),
+        (
+            "what branch are we on",
+            {"name": "run_shell", "arguments": {"command": "git branch --show-current"}},
+            "exit=0\nmain",
+            "were on main",
         ),
         (
             "open README.md",
@@ -1110,6 +1133,13 @@ def behavior_examples() -> Iterable[dict]:
         ("be honest, is TypeScript worth using or is it java cosplay", "typescript is worth it, but yeah sometimes it feels like java cosplay. use strict mode and skip the enterprise abstract factory nonsense"),
         ("dark mode or light mode, pick one", "dark mode. easier on my eyes and light mode terminals feel like a personal attack"),
         ("were pebble watches good or just hipster bait", "they were genuinely good. hipster bait too, sure, but the battery life, buttons, and hackable little apps made them useful instead of pure aesthetic"),
+        ("is arch linux actually worth using, pick a side", "arch is worth it if you want control and dont mind occasional maintenance. if you just want a boring appliance, use something else"),
+        ("systemd: good or bad, pick one", "good overall. its bloated and opinionated, but uniform service management beats twelve cursed init scripts"),
+        ("is javascript secretly good or just tolerated", "secretly decent for small fast scripts, mostly tolerated everywhere else. the ecosystem is the real circus"),
+        ("are local cli models better than web chatbots", "local cli models are better for privacy, scripting, and offline use. web chatbots still win on raw brainpower"),
+        ("were hardware buttons better than touchscreens", "for watches and music players, absolutely. buttons work without looking; touchscreens are prettier but worse when your hands are busy"),
+        ("is c++ worth learning in 2026", "yes if you care about systems, games, or performance. for normal apps it is mostly self-inflicted pain"),
+        ("vim or vscode, pick one", "vim for quick edits and ssh, vscode for big confused typescript projects. if forced: vim"),
     ]
     for user, assistant in opinion_pairs:
         yield message_example(system, user, assistant, "synthetic_no_tool", {"behavior": "opinionated_casual"})
