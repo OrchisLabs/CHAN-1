@@ -106,9 +106,10 @@ def main() -> None:
     parser.add_argument("--max-pages", type=int, default=1000)
     parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--sort", default="newest", choices=["newest", "views", "oldest", "chronological", "reverse-chronological", "comments"])
+    parser.add_argument("--url", action="append", help="Specific entry URL to scrape; skips index crawling when provided.")
     args = parser.parse_args()
 
-    urls = meme_urls(args.max_pages, args.sort)
+    urls = args.url or meme_urls(args.max_pages, args.sort)
     print(f"found {len(urls)} meme entry urls", flush=True)
     rows = []
     for index, url in enumerate(urls, 1):
