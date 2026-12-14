@@ -10,14 +10,48 @@ from .common import jsonl_write, request_json, stable_id
 WIKI_LINK_RE = re.compile(r"\[\[(?:[^\]|]*\|)?([^\]]+)\]\]")
 TEMPLATE_RE = re.compile(r"\{\{[^{}]*\}\}")
 TAG_RE = re.compile(r"<[^>]+>")
+FILE_PREFIXES = ("[[file:", "[[image:")
+
+
+def remove_file_links(text: str) -> str:
+    out = []
+    pos = 0
+    lowered = text.lower()
+    while pos < len(text):
+        starts = [(lowered.find(prefix, pos), prefix) for prefix in FILE_PREFIXES]
+        starts = [(index, prefix) for index, prefix in starts if index != -1]
+        if not starts:
+            out.append(text[pos:])
+            break
+        start, _ = min(starts)
+        out.append(text[pos:start])
+        depth = 0
+        index = start
+        while index < len(text) - 1:
+            pair = text[index : index + 2]
+            if pair == "[[":
+                depth += 1
+                index += 2
+                continue
+            if pair == "]]":
+                depth -= 1
+                index += 2
+                if depth == 0:
+                    break
+                continue
+            index += 1
+        pos = index
+    return "".join(out)
 
 
 def clean_wikitext(text: str) -> str:
+    text = re.sub(r"\{\{[Ee]choes\|([^{}]*)\}\}", r"\1", text)
     for _ in range(4):
         text = TEMPLATE_RE.sub("", text)
+    text = remove_file_links(text)
     text = TAG_RE.sub("", text)
     text = WIKI_LINK_RE.sub(r"\1", text)
-    text = re.sub(r"'{2,5}", "", text)
+    text = re.sub(r"'{2,}", "", text)
     lines = []
     for line in text.splitlines():
         line = line.strip()
