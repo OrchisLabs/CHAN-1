@@ -214,12 +214,59 @@ def compact_wiki_summary(text: str, max_chars: int = 550) -> str:
     return clamp_text(summary, max_chars)
 
 
+def wiki_chunks(text: str, max_chars: int, max_chunks: int = 4) -> list[str]:
+    chunks: list[str] = []
+    current = ""
+    for part in re.split(r"\n\s*\n|\n(?=\S)", text):
+        part = part.strip()
+        if not part:
+            continue
+        if len(part) > max_chars:
+            if current:
+                chunks.append(current.strip())
+                current = ""
+            start = 0
+            while start < len(part) and len(chunks) < max_chunks:
+                end = min(len(part), start + max_chars)
+                if end < len(part):
+                    boundary = part.rfind(" ", start + max_chars // 2, end)
+                    if boundary > start:
+                        end = boundary
+                chunks.append(part[start:end].strip())
+                start = end
+            continue
+        if current and len(current) + len(part) + 1 > max_chars:
+            chunks.append(current.strip())
+            current = part
+        else:
+            current = current + "\n" + part if current else part
+        if len(chunks) >= max_chunks:
+            break
+    if current and len(chunks) < max_chunks:
+        chunks.append(current.strip())
+    return chunks[:max_chunks]
+
+
+def low_quality_wiki_chunk(text: str) -> bool:
+    words = re.findall(r"[a-z0-9']+", text.lower())
+    if len(text) < 120 or len(words) < 20:
+        return True
+    if len(set(words)) / max(1, len(words)) < 0.28:
+        return True
+    lines = [re.sub(r"\s+", " ", line.strip().lower()) for line in text.splitlines() if line.strip()]
+    if lines and len(set(lines)) / len(lines) < 0.45:
+        return True
+    alpha = sum(ch.isalpha() for ch in text)
+    visible = sum(not ch.isspace() for ch in text)
+    return bool(visible and alpha / max(1, visible) < 0.42)
+
+
 def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
     text = (row.get("text") or "").strip()
     title = row.get("title") or "this page"
-    if len(text) < 80 or unsafe_example(text):
+    if len(text) < 80 or len(title) > 90 or unsafe_example(text):
         return
-    chunks = [clamp_text(text[i : i + max_chars], max_chars) for i in range(0, min(len(text), max_chars * 8), max_chars)]
+    chunks = [chunk for chunk in wiki_chunks(text, max_chars, 4) if not low_quality_wiki_chunk(chunk)]
     tool_json = json.dumps(TOOLS, indent=2)
     for n, chunk in enumerate(chunks[:4]):
         user = random.choice(
