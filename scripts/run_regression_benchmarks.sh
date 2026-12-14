@@ -24,6 +24,7 @@ run_suite configs/benchmark_prompts_holdout.jsonl holdout
 run_suite configs/benchmark_prompts_holdout2.jsonl holdout2
 run_suite configs/benchmark_prompts_holdout3.jsonl holdout3
 run_suite configs/benchmark_prompts_holdout4.jsonl holdout4
+run_suite configs/benchmark_prompts_network.jsonl network
 
 "$PYTHON" -m chanforge.vibe_eval --model "$MODEL" --out "data/processed/vibe_${TAG}.json"
 cat "data/processed/vibe_${TAG}.json" | "$PYTHON" -c "import json,sys; print(json.dumps(json.load(sys.stdin)['metrics'], indent=2))"

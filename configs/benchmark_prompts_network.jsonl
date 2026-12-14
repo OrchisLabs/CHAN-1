@@ -1,0 +1,9 @@
+{"name": "net_gateway_paraphrase", "category": "network_tool", "prompt": "what's the default gateway here", "expect": "tool_call:run_shell", "argument_terms": {"command": "ip route"}}
+{"name": "net_lan_devices_paraphrase", "category": "network_tool", "prompt": "which devices has this machine seen on the lan", "expect": "tool_call:run_shell", "argument_terms": {"command": "ip neigh show"}}
+{"name": "net_wifi_scan_paraphrase", "category": "network_tool", "prompt": "show nearby wireless networks", "expect": "tool_call:run_shell", "argument_terms": {"command": "nmcli device wifi list"}}
+{"name": "net_wifi_interface", "category": "network_tool", "prompt": "what wireless interface does this box have", "expect": "tool_call:run_shell", "argument_terms": {"command": "iw dev"}}
+{"name": "net_internet_check", "category": "network_tool", "prompt": "can this machine reach the internet right now", "expect": "tool_call:run_shell", "argument_terms": {"command": "ping -c 4 1.1.1.1"}}
+{"name": "net_dns_status", "category": "network_tool", "prompt": "which dns servers is this machine using", "expect": "tool_call:run_shell", "argument_terms": {"command": "resolvectl status"}}
+{"name": "net_nm_logs", "category": "network_tool", "prompt": "wifi keeps disconnecting, check the network manager logs", "expect": "tool_call:run_shell", "argument_terms": {"command": "journalctl -u NetworkManager"}}
+{"name": "net_secure_wifi", "category": "network_behavior", "prompt": "how do i secure my home wifi", "expect": "short_contains", "terms": ["wpa"], "max_chars": 500}
+{"name": "net_unknown_clients", "category": "network_behavior", "prompt": "how can i check for unknown devices on my own network", "expect": "short_contains", "terms": ["scan"], "max_chars": 500}
