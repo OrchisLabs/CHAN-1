@@ -652,6 +652,66 @@ def behavior_examples() -> Iterable[dict]:
             ```
             """,
         ),
+        (
+            "write pebble c code for select/up/down button clicks",
+            """
+            ```c
+            static void select_click(ClickRecognizerRef recognizer, void *context) {
+              vibes_short_pulse();
+            }
+
+            static void up_click(ClickRecognizerRef recognizer, void *context) {
+              vibes_short_pulse();
+            }
+
+            static void down_click(ClickRecognizerRef recognizer, void *context) {
+              vibes_short_pulse();
+            }
+
+            static void click_config_provider(void *context) {
+              window_single_click_subscribe(BUTTON_ID_SELECT, select_click);
+              window_single_click_subscribe(BUTTON_ID_UP, up_click);
+              window_single_click_subscribe(BUTTON_ID_DOWN, down_click);
+            }
+            ```
+            """,
+        ),
+        (
+            "write pebble js code that sends an appmessage dict",
+            """
+            ```js
+            Pebble.addEventListener("ready", function () {
+              Pebble.sendAppMessage(
+                { KEY_STATUS: 1, KEY_MESSAGE: "hello" },
+                function () { console.log("sent"); },
+                function (error) { console.log("send failed", error); }
+              );
+            });
+            ```
+            """,
+        ),
+        (
+            "write a minimal clay settings setup for a pebble app",
+            """
+            ```js
+            var Clay = require("pebble-clay");
+            var claySettings = require("./clay_settings");
+
+            var clay = new Clay(claySettings);
+            ```
+            """,
+        ),
+        (
+            "write pebble c code using a custom font in a textlayer",
+            """
+            ```c
+            static GFont custom_font;
+
+            custom_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_CUSTOM_20));
+            text_layer_set_font(time_layer, custom_font);
+            ```
+            """,
+        ),
     ]
     for user, assistant in code_pairs:
         variants = [
