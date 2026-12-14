@@ -69,6 +69,7 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int, default=-1)
     parser.add_argument("--no-4bit", action="store_true", help="Disable QLoRA quantization for CPU/small-model smoke tests.")
     parser.add_argument("--group-by-length", action="store_true", help="Group similar-length training rows to reduce padding when batch size is greater than one.")
+    parser.add_argument("--no-gradient-checkpointing", action="store_true", help="Disable activation checkpointing; uses more VRAM but can train faster when it fits.")
     args = parser.parse_args()
 
     tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
@@ -95,9 +96,10 @@ def main() -> None:
             trust_remote_code=True,
             dtype=torch.float16,
         )
-        model = prepare_model_for_kbit_training(model)
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=not args.no_gradient_checkpointing)
     model.config.use_cache = False
-    model.gradient_checkpointing_enable()
+    if not args.no_gradient_checkpointing:
+        model.gradient_checkpointing_enable()
 
     if args.adapter:
         model = PeftModel.from_pretrained(model, args.adapter, is_trainable=True)
@@ -139,7 +141,8 @@ def main() -> None:
         report_to=[],
         remove_unused_columns=False,
         dataloader_num_workers=2,
-        group_by_length=args.group_by_length,
+        train_sampling_strategy="group_by_length" if args.group_by_length else "random",
+        length_column_name="length",
     )
     trainer = Trainer(
         model=model,

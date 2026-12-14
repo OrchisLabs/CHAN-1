@@ -155,7 +155,7 @@ def main() -> None:
 
     selected = []
     synthetic_repeat = {
-        "synthetic_no_tool": 2,
+        "synthetic_no_tool": 3,
         "synthetic_code_answer": 3,
         "synthetic_memory": 3,
         "synthetic_tool_call": 3,
