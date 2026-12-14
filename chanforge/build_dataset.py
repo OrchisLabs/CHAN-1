@@ -169,7 +169,7 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
                 f"explain {title} like i'm lazy",
             ]
         )
-        context = clamp_text(chunk, min(1000, max_chars))
+        context = f"[{title}]\n" + clamp_text(chunk, min(1000, max_chars))
         summary = compact_wiki_summary(chunk)
         assistant = random.choice(["quick version: ", "lol ok basically: ", "short version: "]) + summary
         system = (
@@ -536,6 +536,32 @@ def behavior_examples() -> Iterable[dict]:
         yield message_example(system, user, textwrap.dedent(assistant).strip(), "synthetic_code_answer", {"behavior": "direct_code"})
 
 
+def code_tool_negative_examples(rows: Iterable[dict], limit: int) -> Iterable[dict]:
+    tool_json = json.dumps(TOOLS, indent=2)
+    candidates = []
+    for row in rows:
+        if row.get("source") != "github_code_reproduce" or not row.get("messages"):
+            continue
+        messages = row["messages"]
+        if len(messages) < 3 or messages[-1].get("role") != "assistant":
+            continue
+        user = messages[-2].get("content") or ""
+        assistant = (messages[-1].get("content") or "").strip()
+        if not user or not assistant or len(user) > 700 or len(assistant) > 1800:
+            continue
+        candidates.append((user, assistant, row))
+    random.shuffle(candidates)
+    for user, assistant, row in candidates[:limit]:
+        system = PERSONA + f"\nAvailable tools:\n{tool_json}\nPreserve exact code formatting when asked for code; answer directly unless a tool is genuinely needed."
+        yield message_example(
+            system,
+            user,
+            assistant,
+            "github_code_tool_negative",
+            {**row.get("metadata", {}), "behavior": "direct_code_with_tools_available"},
+        )
+
+
 def tool_negative_examples(rows: Iterable[dict], limit: int) -> Iterable[dict]:
     tool_json = json.dumps(TOOLS, indent=2)
     system = PERSONA + f"\nAvailable tools:\n{tool_json}"
@@ -590,6 +616,7 @@ def main() -> None:
     parser.add_argument("--max-chars", type=int, default=1800)
     parser.add_argument("--max-example-chars", type=int, default=4096, help="Drop examples whose total message text exceeds this length.")
     parser.add_argument("--tool-negative-examples", type=int, default=250)
+    parser.add_argument("--code-tool-negative-examples", type=int, default=500)
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--include-dox-dumps", action="store_true", help="Do not skip high-confidence doxxing dumps; bare emails/IPs/phones are already allowed.")
     args = parser.parse_args()
@@ -640,10 +667,12 @@ def main() -> None:
     rows.extend(wiki_rows)
     rows.extend(code_rows)
     tool_negatives = list(tool_negative_examples(extra_rows, args.tool_negative_examples))
+    code_tool_negatives = list(code_tool_negative_examples(code_rows, args.code_tool_negative_examples))
 
     rows.extend(synthetic)
     rows.extend(behavior)
     rows.extend(tool_negatives)
+    rows.extend(code_tool_negatives)
     rows.extend(extra_rows)
 
     deduped = []
@@ -680,6 +709,7 @@ def main() -> None:
         "tool_examples_before_split": len(synthetic),
         "behavior_examples_before_split": len(behavior),
         "tool_negative_examples_before_split": len(tool_negatives),
+        "code_tool_negative_examples_before_split": len(code_tool_negatives),
         "extra_sft_examples_before_split": len(extra_rows),
         "dropped_unsafe": dropped_unsafe,
         "dropped_duplicates": dropped_duplicates,
