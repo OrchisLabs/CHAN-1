@@ -52,13 +52,17 @@ def main() -> None:
         "data/raw/github_code_pebble.jsonl",
         "data/raw/pebble_os_code.jsonl",
         "data/raw/github_code_web.jsonl",
+        "data/raw/github_code_web_extra.jsonl",
         "data/raw/github_code_nubbybubby.jsonl",
         "data/raw/github_code_henry.jsonl",
         "data/raw/github_code_henry_large.jsonl",
+        "data/raw/github_code_henry_selective.jsonl",
         "data/raw/github_code_users.jsonl",
         "data/raw/github_code_pebble_all.jsonl",
         "data/raw/github_code_pebble_all_xl.jsonl",
         "data/raw/pebble_store_code.jsonl",
+        "data/raw/github_code_rhythm.jsonl",
+        "data/raw/github_code_rhythm_extra.jsonl",
     ])
 
     def is_code(row: dict) -> bool:
