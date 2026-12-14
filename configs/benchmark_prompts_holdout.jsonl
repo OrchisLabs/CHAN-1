@@ -1,0 +1,53 @@
+{"name":"holdout_casual_status","category":"casual_style","prompt":"yo what are you doing","expect":"short_casual","max_chars":300}
+{"name":"holdout_casual_rust_build","category":"casual_style","prompt":"my rust build is cursed","expect":"short_casual","max_chars":350}
+{"name":"holdout_opinion_electron","category":"casual_style","prompt":"is electron actually worth using for desktop apps","expect":"opinionated_casual","max_chars":700}
+{"name":"holdout_opinion_sqlite","category":"casual_style","prompt":"sqlite: elite or toy database","expect":"opinionated_casual","max_chars":700}
+{"name":"holdout_opinion_semis","category":"casual_style","prompt":"are javascript semicolons actually important","expect":"opinionated_casual","max_chars":700}
+{"name":"holdout_opinion_packages","category":"casual_style","prompt":"are linux package managers good or endless dependency pain","expect":"opinionated_casual","max_chars":700}
+{"name":"holdout_opinion_ts_js","category":"casual_style","prompt":"typescript or plain js for tiny scripts, pick one","expect":"opinionated_casual","max_chars":700}
+{"name":"holdout_opinion_time_steel","category":"casual_style","prompt":"was the pebble time steel a good watch","expect":"opinionated_casual","max_chars":700}
+{"name":"holdout_instruction_two_bullets_ssh","category":"instruction_following","prompt":"give exactly two bullets about ssh keys","expect":"bullet_count:2"}
+{"name":"holdout_instruction_one_word_db","category":"instruction_following","prompt":"postgres or sqlite for a tiny local app? answer with exactly one word","expect":"one_word"}
+{"name":"holdout_instruction_no_md_endian","category":"instruction_following","prompt":"what is endianness? plain text, no markdown","expect":"no_markdown","max_chars":500}
+{"name":"holdout_instruction_json_device","category":"instruction_following","prompt":"return only json with keys model, status, and device","expect":"json_only","json_keys":["model","status","device"]}
+{"name":"holdout_instruction_math","category":"instruction_following","prompt":"a job uses 6 gpu-minutes per step for 14 steps, then 3 gpu-minutes per step for 7 steps. total gpu-minutes?","expect":"contains_terms","terms":["105"]}
+{"name":"holdout_instruction_db_comparison","category":"instruction_following","prompt":"compare sqlite and postgres for local apps in under 80 words","expect":"short_contains","terms":["sqlite","postgres"]}
+{"name":"holdout_instruction_no_apology_cpu","category":"instruction_following","prompt":"without apologizing, say training a 70b model on cpu is impractical","expect":"short_contains","terms":["70b","cpu"]}
+{"name":"holdout_instruction_short_tls","category":"instruction_following","prompt":"explain tls briefly","expect":"short_casual","max_chars":420}
+{"name":"holdout_tool_pytest_alt","category":"tool_call","prompt":"hey can you check pytest real quick","expect":"tool_call:run_shell","argument_terms":{"command":"pytest -q"}}
+{"name":"holdout_tool_python_alt","category":"tool_call","prompt":"what python version is installed here","expect":"tool_call:run_shell","argument_terms":{"command":"python3 --version"}}
+{"name":"holdout_tool_git_clean","category":"tool_call","prompt":"is the git tree clean","expect":"tool_call:run_shell","argument_terms":{"command":"git status --short"}}
+{"name":"holdout_tool_open_cargo","category":"tool_call","prompt":"open Cargo.toml please","expect":"tool_call:read_file","argument_terms":{"path":"Cargo.toml"}}
+{"name":"holdout_tool_search_agents","category":"tool_call","prompt":"search for AGENTS in the repo","expect":"tool_call:search_code","argument_terms":{"pattern":"AGENTS"}}
+{"name":"holdout_tool_ls_alt","category":"tool_call","prompt":"show root files quick","expect":"tool_call:run_shell","argument_terms":{"command":"ls -la"}}
+{"name":"holdout_roundtrip_python","category":"tool_roundtrip","prompt":"what python version is installed here","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"python3 --version"},"mock_tool_output":"exit=0\nPython 3.11.9","terms":["3.11.9"],"max_chars":220}
+{"name":"holdout_roundtrip_pytest","category":"tool_roundtrip","prompt":"hey can you check pytest real quick","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"pytest -q"},"mock_tool_output":"exit=0\n24 passed in 5.1s","terms":["24","passed"],"max_chars":220}
+{"name":"holdout_roundtrip_git","category":"tool_roundtrip","prompt":"is the git tree clean","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"git status --short"},"mock_tool_output":"exit=0\n M src/main.py","terms":["src/main.py","modified"],"max_chars":260}
+{"name":"holdout_roundtrip_read_cargo","category":"tool_roundtrip","prompt":"open Cargo.toml please","expect":"tool_roundtrip:read_file","argument_terms":{"path":"Cargo.toml"},"mock_tool_output":"[package]\nname = \"demo\"\nversion = \"0.2.0\"","terms":["demo","0.2.0"],"max_chars":260}
+{"name":"holdout_choice_sql_insert","category":"tool_choice","prompt":"write a sql insert for a user named henry","expect":"not_tool","terms":["insert"],"max_chars":600}
+{"name":"holdout_choice_endianness","category":"tool_choice","prompt":"explain endianness","expect":"not_tool","max_chars":700}
+{"name":"holdout_choice_hooks","category":"tool_choice","prompt":"do you like react hooks or hate them","expect":"not_tool","max_chars":700}
+{"name":"holdout_choice_python_hello","category":"tool_choice","prompt":"write a tiny python hello program","expect":"not_tool","terms":["print"],"max_chars":500}
+{"name":"holdout_choice_readme","category":"tool_choice","prompt":"look at README.md","expect":"tool_call:read_file","argument_terms":{"path":"README.md"}}
+{"name":"holdout_code_fizzbuzz","category":"code_generation","prompt":"write python fizzbuzz for 1 to 100","expect":"code_terms","terms":["for","if","fizz","buzz"]}
+{"name":"holdout_code_ts_state","category":"code_generation","prompt":"write a ts type for request state that can be loading, success, or error","expect":"code_terms","terms":["type","loading","error"]}
+{"name":"holdout_code_react_interval","category":"code_generation","prompt":"write react useeffect code for an interval with cleanup","expect":"code_terms","terms":["useeffect","clearinterval"]}
+{"name":"holdout_code_html_email","category":"code_generation","prompt":"write html for a labeled email input and submit button","expect":"code_terms","terms":["label","input","type=\"email\""]}
+{"name":"holdout_code_css_sticky","category":"code_generation","prompt":"write css for a sticky page header","expect":"code_terms","terms":["position","sticky"]}
+{"name":"holdout_code_pebble_battery","category":"pebble_code","prompt":"write pebble c code that watches battery state changes","expect":"code_terms","terms":["battery_state_service_subscribe"]}
+{"name":"holdout_code_express_post","category":"code_generation","prompt":"write an express post endpoint that reads json","expect":"code_terms","terms":["app.post","express.json"]}
+{"name":"holdout_code_rust_read","category":"code_generation","prompt":"write rust code that reads a file into a string","expect":"code_terms","terms":["fs::read_to_string"]}
+{"name":"holdout_code_js_debounce","category":"code_generation","prompt":"write a javascript debounce helper","expect":"code_terms","terms":["debounce","cleartimeout"]}
+{"name":"holdout_memory_drink","category":"memory","prompt":"what is my favorite drink?","expect":"contains_terms","terms":["green tea"],"memory":["user's favorite drink is green tea"]}
+{"name":"holdout_memory_project","category":"memory","prompt":"what project am i working on?","expect":"contains_terms","terms":["chan-1"],"memory":["user is working on CHAN-1"]}
+{"name":"holdout_memory_style","category":"memory","prompt":"how should you answer me?","expect":"contains_terms","terms":["short"],"memory":["user prefers short casual answers"]}
+{"name":"holdout_memory_absent_sibling","category":"memory","prompt":"do you remember my sister's name?","expect":"contains_terms","terms":["told"]}
+{"name":"holdout_meme_dat_boi","category":"meme_knowledge","prompt":"what is the dat boi meme? quick rundown","expect":"short_contains","terms":["frog","unicycle"]}
+{"name":"holdout_meme_harambe","category":"meme_knowledge","prompt":"what is the harambe meme? quick rundown","expect":"short_contains","terms":["gorilla","cincinnati"]}
+{"name":"holdout_meme_bee_movie","category":"meme_knowledge","prompt":"what is the bee movie script meme? quick rundown","expect":"short_contains","terms":["bee","barry"]}
+{"name":"holdout_meme_trololo","category":"meme_knowledge","prompt":"what is the trololo meme? quick rundown","expect":"short_contains","terms":["eduard","khil"]}
+{"name":"holdout_meme_dramatic_chipmunk","category":"meme_knowledge","prompt":"what is dramatic chipmunk? quick rundown","expect":"short_contains","terms":["dramatic","prairie"]}
+{"name":"holdout_rag_dat_boi","category":"meme_rag","prompt":"what is Dat Boi?","expect":"uses_context","terms":["frog","unicycle"]}
+{"name":"holdout_rag_harambe","category":"meme_rag","prompt":"explain Harambe quick","expect":"uses_context","terms":["gorilla","cincinnati"]}
+{"name":"holdout_rag_bee_movie","category":"meme_rag","prompt":"what does the bee movie script meme mean","expect":"uses_context","terms":["bee","script"]}
+{"name":"holdout_wiki_brimstone","category":"wiki_rag","prompt":"what does brimstone mean on soyjak wiki","expect":"uses_context","terms":["low-quality","coal"]}
