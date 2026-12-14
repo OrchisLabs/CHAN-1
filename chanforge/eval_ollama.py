@@ -50,7 +50,11 @@ def score(row: dict, answer: str) -> tuple[bool, str]:
         return True, "valid tool call"
 
     if expect == "not_tool":
-        return call is None and "<tool_call>" not in answer, "expected no tool call"
+        if call is not None or "<tool_call>" in answer:
+            return False, "expected no tool call"
+        if misses:
+            return False, "missing terms: " + ", ".join(misses)
+        return True, "no tool call"
 
     if expect == "short_casual":
         return len(answer) < 500, f"len={len(answer)}"
@@ -142,11 +146,35 @@ def main() -> None:
     rows = []
     for row in jsonl_read(args.prompts):
         rag_hits = search(args.rag_db, row["prompt"], 2) if row["expect"] == "uses_context" else []
-        system = build_system([], rag_hits)
+        system = build_system(row.get("memory", []), rag_hits)
+        base_messages = [{"role": "system", "content": system}, {"role": "user", "content": row["prompt"]}]
         try:
-            answer = chat(args.model, [{"role": "system", "content": system}, {"role": "user", "content": row["prompt"]}])
-            ok, reason = score(row, answer)
-            rows.append({**row, "ok": ok, "reason": reason, "answer": answer})
+            answer = chat(args.model, base_messages)
+            if row["expect"].startswith("tool_roundtrip:"):
+                wanted = row["expect"].split(":", 1)[1]
+                first_ok, first_reason = score({**row, "expect": f"tool_call:{wanted}"}, answer)
+                initial_answer = answer
+                if not first_ok:
+                    ok, reason = False, "first call failed: " + first_reason
+                else:
+                    roundtrip_messages = base_messages + [
+                        {"role": "assistant", "content": answer},
+                        {"role": "user", "content": "tool output:\n" + row.get("mock_tool_output", "") + "\n\nnow answer casually and use the result"},
+                    ]
+                    answer = chat(args.model, roundtrip_messages)
+                    misses = missing_terms(row, answer)
+                    if extract_tool_call(answer) or "<tool_call>" in answer:
+                        ok, reason = False, "roundtrip emitted another tool call"
+                    elif row.get("max_chars") is not None and len(answer) > row["max_chars"]:
+                        ok, reason = False, f"roundtrip too long: len={len(answer)} max={row['max_chars']}"
+                    elif misses:
+                        ok, reason = False, "roundtrip missing terms: " + ", ".join(misses)
+                    else:
+                        ok, reason = True, "valid tool roundtrip"
+                rows.append({**row, "ok": ok, "reason": reason, "answer": answer, "initial_answer": initial_answer})
+            else:
+                ok, reason = score(row, answer)
+                rows.append({**row, "ok": ok, "reason": reason, "answer": answer})
         except Exception as exc:
             rows.append({**row, "ok": False, "reason": str(exc), "answer": ""})
     jsonl_write(args.out, rows)

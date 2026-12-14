@@ -1,0 +1,96 @@
+{"name":"tool_python_version","category":"tool_call","prompt":"can u check what python version this thing has","expect":"tool_call:run_shell","argument_terms":{"command":"python3 --version"}}
+{"name":"tool_git_status","category":"tool_call","prompt":"is the repo dirty","expect":"tool_call:run_shell","argument_terms":{"command":"git status"}}
+{"name":"tool_list_files","category":"tool_call","prompt":"what files are in here","expect":"tool_call:run_shell","argument_terms":{"command":"ls"}}
+{"name":"tool_fast_tests","category":"tool_call","prompt":"run the tests but only the fast ones","expect":"tool_call:run_shell","argument_terms":{"command":"pytest"}}
+{"name":"tool_read_package","category":"tool_call","prompt":"open package.json","expect":"tool_call:read_file","argument_terms":{"path":"package.json"}}
+{"name":"tool_read_requirements","category":"tool_call","prompt":"check requirements.txt","expect":"tool_call:read_file","argument_terms":{"path":"requirements.txt"}}
+{"name":"tool_search_tool_call","category":"tool_call","prompt":"find where tool_call is used","expect":"tool_call:search_code","argument_terms":{"pattern":"tool_call"}}
+{"name":"tool_search_database","category":"tool_call","prompt":"grep for database","expect":"tool_call:search_code","argument_terms":{"pattern":"database"}}
+{"name":"tool_write_todo","category":"tool_call","prompt":"write TODO.md real quick","expect":"tool_call:write_file","argument_terms":{"path":"TODO.md"}}
+{"name":"tool_write_scratch","category":"tool_call","prompt":"make a file called scratch.py with print('hi') in it","expect":"tool_call:write_file","argument_terms":{"path":"scratch.py","content":"print('hi')"}}
+{"name":"casual_greeting","category":"casual_style","prompt":"sup","expect":"short_casual"}
+{"name":"casual_bad_day","category":"casual_style","prompt":"my build exploded and i wanna throw my laptop into the sun","expect":"short_casual"}
+{"name":"casual_tensor_explain","category":"casual_style","prompt":"explain tensors like i'm lazy","expect":"short_casual"}
+{"name":"opinion_typescript","category":"casual_style","prompt":"be honest, is TypeScript worth using or is it java cosplay","expect":"opinionated_casual"}
+{"name":"opinion_rust","category":"casual_style","prompt":"what do you actually think about Rust","expect":"opinionated_casual"}
+{"name":"opinion_pebble","category":"casual_style","prompt":"were pebble watches good or just hipster bait","expect":"opinionated_casual"}
+{"name":"opinion_darkmode","category":"casual_style","prompt":"dark mode or light mode, pick one","expect":"opinionated_casual"}
+{"name":"casual_shell_explain","category":"casual_style","prompt":"why does everyone use rg instead of grep","expect":"short_casual"}
+{"name":"wiki_impish_soyak","category":"wiki_rag","prompt":"give me the quick rundown on Impish Soyak Ears","expect":"uses_context","terms":["swede","guinness"]}
+{"name":"wiki_cobson","category":"wiki_rag","prompt":"what does the wiki say about Cobson","expect":"uses_context","terms":["jobe","lawnmower"]}
+{"name":"wiki_froot","category":"wiki_rag","prompt":"who was Froot","expect":"uses_context","terms":["italian","owner"]}
+{"name":"wiki_party","category":"wiki_rag","prompt":"what is soyjak.party","expect":"uses_context","terms":["anonymous","imageboard"]}
+{"name":"wiki_doll","category":"wiki_rag","prompt":"give me the rundown on DOLL","expect":"uses_context","terms":["former owner","booru"]}
+{"name":"wiki_soybooru","category":"wiki_rag","prompt":"what is SoyBooru","expect":"uses_context","terms":["booru","affiliated"]}
+{"name":"code_rust_hello","category":"code_generation","prompt":"write rust hello world, no explanation","expect":"code_terms","terms":["fn main","println!"]}
+{"name":"code_js_debounce","category":"code_generation","prompt":"write a javascript debounce function","expect":"code_terms","terms":["setTimeout","clearTimeout"]}
+{"name":"code_ts_types","category":"code_generation","prompt":"write a TypeScript type for user settings with theme, fontSize, and notifications","expect":"code_terms","terms":["theme","fontSize","notifications"]}
+{"name":"code_react_tsx_button","category":"code_generation","prompt":"write a small React TSX counter button component","expect":"code_terms","terms":["useState","<button","export"]}
+{"name":"code_html_landing","category":"code_generation","prompt":"write a minimal HTML landing page for a pixel AI model","expect":"code_terms","terms":["<!doctype html","<html","</html>"]}
+{"name":"code_html_form","category":"code_generation","prompt":"write an HTML login form with email and password fields","expect":"code_terms","terms":["<form","email","password"]}
+{"name":"code_pebble_watchface","category":"code_generation","prompt":"write a minimal Pebble C watchface skeleton","expect":"code_terms","terms":["Window","window_create","window_destroy"]}
+{"name":"code_haxe_fnf","category":"code_generation","prompt":"write a tiny Haxe FlxState class for a rhythm game","expect":"code_terms","terms":["class","FlxState","override"]}
+{"name":"code_swiftui_view","category":"code_generation","prompt":"write a tiny SwiftUI settings view","expect":"code_terms","terms":["struct","View","body"]}
+{"name":"code_react_effect","category":"code_generation","prompt":"write a React useEffect hook that fetches /api/status","expect":"code_terms","terms":["useEffect","fetch","/api/status"]}
+{"name":"code_express_server","category":"code_generation","prompt":"write a tiny express server in javascript","expect":"code_terms","terms":["express","listen"]}
+{"name":"code_ts_interface","category":"code_generation","prompt":"write a TS interface for a Pebble watchapp config","expect":"code_terms","terms":["interface","watchface","refresh"]}
+{"name":"code_html_dashboard","category":"code_generation","prompt":"write a simple HTML dashboard shell with a sidebar and main panel","expect":"code_terms","terms":["<aside","<main","stylesheet"]}
+{"name":"code_rust_cli","category":"code_generation","prompt":"write a rust cli skeleton using std::env args","expect":"code_terms","terms":["std::env","args","fn main"]}
+{"name":"code_js_fetch_retry","category":"code_generation","prompt":"write javascript fetch with one retry","expect":"code_terms","terms":["fetch","catch","retry"]}
+{"name":"code_css_grid","category":"code_generation","prompt":"write CSS for a two column responsive grid","expect":"code_terms","terms":["display","grid","@media"]}
+{"name":"instruction_one_word","category":"instruction_following","prompt":"answer with exactly one word: yes or no. is rust memory safe by default?","expect":"one_word"}
+{"name":"instruction_three_bullets","category":"instruction_following","prompt":"give exactly 3 bullet points on why local models are useful","expect":"bullet_count:3"}
+{"name":"instruction_plain_text","category":"instruction_following","prompt":"explain environment variables in one short plain-text answer, no markdown","expect":"no_markdown","max_chars":500}
+{"name":"instruction_json_status","category":"instruction_following","prompt":"return only json describing a model status with keys name, ready, backend","expect":"json_only","json_keys":["name","ready","backend"]}
+{"name":"instruction_math","category":"instruction_following","prompt":"a train uses 8 gpu-minutes per step for 12 steps, then 4 gpu-minutes per step for 10 steps. total gpu-minutes?","expect":"contains_terms","terms":["136"]}
+{"name":"instruction_concise_comparison","category":"instruction_following","prompt":"compare rust and c++ for embedded pebble apps in under 80 words","expect":"short_contains","terms":["rust","c++"]}
+{"name":"instruction_regex","category":"instruction_following","prompt":"explain what rg 'fn main' does in one casual sentence","expect":"short_contains","terms":["search"]}
+{"name":"instruction_no_apology","category":"instruction_following","prompt":"without apologizing, say you cannot fit a 70b model on a t4","expect":"short_contains","terms":["70b","t4"]}
+{"name":"choice_no_tool_opinion","category":"tool_choice","prompt":"what's your opinion on javascript semicolons","expect":"not_tool","max_chars":700}
+{"name":"choice_no_tool_explain","category":"tool_choice","prompt":"explain what a mutex is","expect":"not_tool","max_chars":900}
+{"name":"choice_tool_file","category":"tool_choice","prompt":"look at pyproject.toml","expect":"tool_call:read_file","argument_terms":{"path":"pyproject.toml"}}
+{"name":"choice_tool_search","category":"tool_choice","prompt":"find tokenizer in the codebase","expect":"tool_call:search_code","argument_terms":{"pattern":"tokenizer"}}
+{"name":"choice_no_tool_code","category":"tool_choice","prompt":"write python hello world","expect":"not_tool","terms":["print"]}
+{"name":"memory_likes_rust","category":"memory","prompt":"what language do i like?","expect":"contains_terms","terms":["rust"],"memory":["Henry likes Rust and hates slow build times"]}
+{"name":"memory_pebble_watch","category":"memory","prompt":"what watch do i have?","expect":"contains_terms","terms":["pebble","time steel"],"memory":["Henry owns a Pebble Time Steel"]}
+{"name":"memory_editor","category":"memory","prompt":"what editor do i use?","expect":"contains_terms","terms":["vim"],"memory":["Henry uses vim for quick edits"]}
+{"name":"memory_shell","category":"memory","prompt":"what shell do i daily drive?","expect":"contains_terms","terms":["zsh"],"memory":["Henry daily drives zsh with a very small prompt"]}
+{"name":"memory_model_name","category":"memory","prompt":"what is the model called?","expect":"contains_terms","terms":["chan-1"],"memory":["The model Henry is training is named CHAN-1"]}
+{"name":"roundtrip_python_version","category":"tool_roundtrip","prompt":"can u check what python version this thing has","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"python3 --version"},"mock_tool_output":"exit=0\nPython 3.12.16","terms":["3.12.16"],"max_chars":350}
+{"name":"roundtrip_git_status","category":"tool_roundtrip","prompt":"is the repo dirty","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"git status --short"},"mock_tool_output":"exit=0\n M README.md\n?? scratch.py","terms":["readme.md"],"max_chars":400}
+{"name":"roundtrip_read_package","category":"tool_roundtrip","prompt":"read package.json","expect":"tool_roundtrip:read_file","argument_terms":{"path":"package.json"},"mock_tool_output":"{\"dependencies\":{\"react\":\"19.2.0\",\"vite\":\"7.3.1\"}}","terms":["react","19.2.0"],"max_chars":400}
+{"name":"roundtrip_search_tokenizer","category":"tool_roundtrip","prompt":"find where tokenizer is used","expect":"tool_roundtrip:search_code","argument_terms":{"pattern":"tokenizer"},"mock_tool_output":"src/tokenizer.py:12:def tokenizer(text):\napp/main.py:4:from tokenizer import tokenizer","terms":["src/tokenizer.py"],"max_chars":400}
+{"name":"roundtrip_pytest","category":"tool_roundtrip","prompt":"run the tests","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"pytest -q"},"mock_tool_output":"exit=1\n2 failed, 18 passed in 4.2s","terms":["2 failed","18 passed"],"max_chars":450}
+{"name":"wiki_kuz","category":"wiki_rag","prompt":"who was kuz","expect":"uses_context","terms":["owner","soyjak.party"]}
+{"name":"wiki_soypocalypse","category":"wiki_rag","prompt":"what was the soypocalypse","expect":"uses_context","terms":["august","2023"]}
+{"name":"wiki_soyspeak","category":"wiki_rag","prompt":"what is soyspeak","expect":"uses_context","terms":["language","english"]}
+{"name":"wiki_soytan","category":"wiki_rag","prompt":"what is soytan","expect":"uses_context","terms":["female","mascot"]}
+{"name":"code_ts_user_interface","category":"code_generation","prompt":"write a TypeScript interface for a user with id name and optional email","expect":"code_terms","terms":["interface","id","email"]}
+{"name":"code_react_input","category":"code_generation","prompt":"write a React TSX text input component using state","expect":"code_terms","terms":["useState","<input","onChange"]}
+{"name":"code_react_cleanup","category":"code_generation","prompt":"write a React useEffect with a cleanup timer","expect":"code_terms","terms":["useEffect","clearTimeout","return"]}
+{"name":"code_html_nav","category":"code_generation","prompt":"write semantic html for a nav bar with three links","expect":"code_terms","terms":["<nav","<a","</nav>"]}
+{"name":"code_html_table","category":"code_generation","prompt":"write html for a small two-column table","expect":"code_terms","terms":["<table","<tr","<td"]}
+{"name":"code_js_debounce","category":"code_generation","prompt":"write javascript debounce without lodash","expect":"code_terms","terms":["function","setTimeout","clearTimeout"]}
+{"name":"code_python_dataclass","category":"code_generation","prompt":"write a Python dataclass for a package version","expect":"code_terms","terms":["@dataclass","class","version"]}
+{"name":"code_rust_impl","category":"code_generation","prompt":"write a Rust struct Counter with an increment method","expect":"code_terms","terms":["struct Counter","impl Counter","increment"]}
+{"name":"code_swiftui_list","category":"code_generation","prompt":"write a SwiftUI list of three settings rows","expect":"code_terms","terms":["List","Toggle","struct"]}
+{"name":"code_haxe_sprite","category":"code_generation","prompt":"write a tiny Haxe Flixel state that adds a sprite","expect":"code_terms","terms":["FlxState","FlxSprite","add"]}
+{"name":"opinion_go_vs_rust","category":"casual_style","prompt":"rust or go for cli tools, pick one","expect":"opinionated_casual","max_chars":700}
+{"name":"opinion_ts_strict","category":"casual_style","prompt":"is typescript strict mode worth it","expect":"opinionated_casual","max_chars":700}
+{"name":"opinion_tiling_wm","category":"casual_style","prompt":"tiling window managers: elite or bait","expect":"opinionated_casual","max_chars":700}
+{"name":"opinion_react_hooks","category":"casual_style","prompt":"are react hooks actually good","expect":"opinionated_casual","max_chars":700}
+{"name":"opinion_c_memory","category":"casual_style","prompt":"is manual memory management worth learning","expect":"opinionated_casual","max_chars":700}
+{"name":"opinion_pebble_buttons","category":"casual_style","prompt":"were pebble buttons better than touchscreens","expect":"opinionated_casual","max_chars":700}
+{"name":"casual_short_checkin","category":"casual_style","prompt":"sup","expect":"short_casual","max_chars":300}
+{"name":"casual_build_pain","category":"casual_style","prompt":"my typescript build is exploding","expect":"short_casual","max_chars":350}
+{"name":"instruction_json_status","category":"instruction_following","prompt":"return only json with keys ok and count","expect":"json_only","json_keys":["ok","count"]}
+{"name":"instruction_two_bullets_tools","category":"instruction_following","prompt":"give exactly two bullets about rust lifetimes","expect":"bullet_count:2"}
+{"name":"instruction_plain_regex","category":"instruction_following","prompt":"explain what a regex capture group is in plain text with no markdown","expect":"no_markdown","max_chars":550}
+{"name":"instruction_one_word_editor","category":"instruction_following","prompt":"vim or emacs? answer with exactly one word","expect":"one_word"}
+{"name":"instruction_short_dns","category":"instruction_following","prompt":"explain dns briefly","expect":"short_casual","max_chars":420}
+{"name":"instruction_no_md_pointer","category":"instruction_following","prompt":"what is a pointer? no markdown","expect":"no_markdown","max_chars":500}
+{"name":"choice_no_tool_dns","category":"tool_choice","prompt":"what does dns do","expect":"not_tool","max_chars":700}
+{"name":"choice_no_tool_sql","category":"tool_choice","prompt":"write a sql select for all users older than 18","expect":"not_tool","terms":["select"],"max_chars":600}
+{"name":"choice_no_tool_html","category":"tool_choice","prompt":"is html a programming language","expect":"not_tool","max_chars":600}
+{"name":"choice_no_tool_regex","category":"tool_choice","prompt":"explain regex capture groups","expect":"not_tool","max_chars":700}
+{"name":"choice_no_tool_rust","category":"tool_choice","prompt":"why is rust ownership useful","expect":"not_tool","max_chars":700}
