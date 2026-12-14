@@ -5,17 +5,15 @@ import re
 import subprocess
 from pathlib import Path
 
-CALL_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
-
-
 def extract_tool_call(text: str) -> dict | None:
-    match = CALL_RE.search(text)
+    match = re.search(r"<tool_call>\s*(\{)", text)
     if not match:
         return None
     try:
-        return json.loads(match.group(1))
+        parsed, _ = json.JSONDecoder().raw_decode(text[match.start(1) :])
     except json.JSONDecodeError:
         return None
+    return parsed if isinstance(parsed, dict) else None
 
 
 def workspace_path(workspace: Path, value: str) -> Path:
