@@ -22,3 +22,4 @@ run_suite configs/benchmark_prompts_extended.jsonl extended
 run_suite configs/benchmark_prompts_hard.jsonl hard
 run_suite configs/benchmark_prompts_holdout.jsonl holdout
 run_suite configs/benchmark_prompts_holdout2.jsonl holdout2
+run_suite configs/benchmark_prompts_holdout3.jsonl holdout3

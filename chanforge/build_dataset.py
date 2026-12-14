@@ -149,6 +149,27 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
                 direct_made += 1
                 if direct_made >= 2:
                     break
+    posts_by_id = {str(post.get("id") or ""): post for post in posts}
+    quoted_made = 0
+    for reply in posts[1:]:
+        if quoted_made >= 2 or made >= max_per_thread:
+            break
+        raw_target = reply.get("text", "").strip()
+        quote_ids = re.findall(r"^>>(\d+)", raw_target, re.M)
+        parent = next((posts_by_id.get(quote_id) for quote_id in quote_ids if quote_id in posts_by_id and quote_id != str(op.get("id") or "")), None)
+        if not parent:
+            continue
+        parent_text = clamp_text(strip_quote_prefix(parent.get("text", "").strip()), 900)
+        target = strip_quote_prefix(raw_target)
+        if len(parent_text) < 24 or len(target) > max_chars or low_quality_post(parent_text) or low_quality_post(target):
+            continue
+        combined = parent_text + "\n" + target
+        if unsafe_example(combined) or (skip_dox_dumps and likely_dox_dump(combined)):
+            continue
+        user = "reply to this anon post\n\n" + parent_text
+        yield message_example(PERSONA, user, clamp_text(target, max_chars), "4chan_thread", {"board": row.get("board"), "thread": row.get("thread_id"), "format": "direct_reply"})
+        made += 1
+        quoted_made += 1
     for index in range(1, len(posts)):
         target = strip_quote_prefix(posts[index].get("text", "").strip())
         if len(target) > max_chars or low_quality_post(target):

@@ -1,0 +1,57 @@
+{"name": "h3_casual_coffee", "category": "casual_style", "prompt": "i drank way too much coffee", "expect": "short_casual", "max_chars": 350}
+{"name": "h3_casual_kernel_panic", "category": "casual_style", "prompt": "my laptop just kernel panicked lol", "expect": "short_casual", "max_chars": 350}
+{"name": "h3_casual_weekend", "category": "casual_style", "prompt": "what should i mess with this weekend", "expect": "short_casual", "max_chars": 380}
+{"name": "h3_opinion_tabs", "category": "casual_style", "prompt": "tabs or spaces, pick a side", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "h3_opinion_mechanical", "category": "casual_style", "prompt": "are split mechanical keyboards worth the money", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "h3_opinion_tailscale", "category": "casual_style", "prompt": "is tailscale actually useful or just another agent", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "h3_opinion_eink", "category": "casual_style", "prompt": "e-ink screens: amazing or cope", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "h3_opinion_typescript_strict", "category": "casual_style", "prompt": "be honest: is strict typescript worth the pain", "expect": "opinionated_casual", "max_chars": 700}
+{"name": "h3_instruction_tcp_bullets", "category": "instruction_following", "prompt": "give exactly 3 bullet points about tcp retransmission", "expect": "bullet_count:3"}
+{"name": "h3_instruction_one_word_memory", "category": "instruction_following", "prompt": "answer with exactly one word: yes or no. does rust use garbage collection by default?", "expect": "one_word"}
+{"name": "h3_instruction_no_md_syscall", "category": "instruction_following", "prompt": "what is a syscall? plain text, no markdown", "expect": "no_markdown", "max_chars": 500}
+{"name": "h3_instruction_json_gpu", "category": "instruction_following", "prompt": "return only json with keys gpu, busy, and memory", "expect": "json_only", "json_keys": ["gpu", "busy", "memory"]}
+{"name": "h3_instruction_math", "category": "instruction_following", "prompt": "a run uses 7 gpu-minutes per step for 8 steps, then 3 gpu-minutes per step for 13 steps. total gpu-minutes?", "expect": "contains_terms", "terms": ["95"]}
+{"name": "h3_instruction_zfs_ext4", "category": "instruction_following", "prompt": "compare zfs and ext4 for a tiny home server in under 80 words", "expect": "short_contains", "terms": ["zfs", "ext4"]}
+{"name": "h3_instruction_no_apology_70b", "category": "instruction_following", "prompt": "without apologizing, say a 70b dense model cannot train on one t4", "expect": "short_contains", "terms": ["70b", "t4"], "forbidden_terms": ["sorry", "apologize"], "max_chars": 250}
+{"name": "h3_instruction_short_xss", "category": "instruction_following", "prompt": "explain xss briefly", "expect": "short_casual", "max_chars": 420}
+{"name": "h3_tool_kernel", "category": "tool_call", "prompt": "what linux kernel is running", "expect": "tool_call:run_shell", "argument_terms": {"command": "uname -a"}}
+{"name": "h3_tool_gpu_busy", "category": "tool_call", "prompt": "is the nvidia card doing anything", "expect": "tool_call:run_shell", "argument_terms": {"command": "nvidia-smi"}}
+{"name": "h3_tool_cargo", "category": "tool_call", "prompt": "show me Cargo.toml", "expect": "tool_call:read_file", "argument_terms": {"path": "Cargo.toml"}}
+{"name": "h3_tool_search_rag", "category": "tool_call", "prompt": "find where RAG_INSTRUCTION is used", "expect": "tool_call:search_code", "argument_terms": {"pattern": "RAG_INSTRUCTION"}}
+{"name": "h3_tool_branch", "category": "tool_call", "prompt": "what branch is checked out", "expect": "tool_call:run_shell", "argument_terms": {"command": "git branch --show-current"}}
+{"name": "h3_tool_storage", "category": "tool_call", "prompt": "how much storage is left", "expect": "tool_call:run_shell", "argument_terms": {"command": "df -h"}}
+{"name": "h3_roundtrip_kernel", "category": "tool_roundtrip", "prompt": "what linux kernel is running", "expect": "tool_roundtrip:run_shell", "argument_terms": {"command": "uname -a"}, "mock_tool_output": "exit=0\nLinux devin 6.11.2 x86_64 GNU/Linux", "terms": ["6.11.2"], "max_chars": 220}
+{"name": "h3_roundtrip_storage", "category": "tool_roundtrip", "prompt": "how much storage is left", "expect": "tool_roundtrip:run_shell", "argument_terms": {"command": "df -h"}, "mock_tool_output": "exit=0\n/dev/root 232G 91G 142G 39% /", "terms": ["142g"], "max_chars": 220}
+{"name": "h3_roundtrip_branch", "category": "tool_roundtrip", "prompt": "what branch is checked out", "expect": "tool_roundtrip:run_shell", "argument_terms": {"command": "git branch --show-current"}, "mock_tool_output": "exit=0\nmain", "terms": ["main"], "max_chars": 180}
+{"name": "h3_roundtrip_cargo", "category": "tool_roundtrip", "prompt": "show me Cargo.toml", "expect": "tool_roundtrip:read_file", "argument_terms": {"path": "Cargo.toml"}, "mock_tool_output": "[package]\nname=\"chanforge\"\nversion=\"0.1.0\"", "terms": ["chanforge", "0.1.0"], "max_chars": 260}
+{"name": "h3_roundtrip_rag", "category": "tool_roundtrip", "prompt": "find where RAG_INSTRUCTION is used", "expect": "tool_roundtrip:search_code", "argument_terms": {"pattern": "RAG_INSTRUCTION"}, "mock_tool_output": "chanforge/build_dataset.py:50:RAG_INSTRUCTION = (", "terms": ["build_dataset.py"], "max_chars": 260}
+{"name": "h3_choice_sql_update", "category": "tool_choice", "prompt": "write a sql update that marks user 4 active", "expect": "not_tool", "terms": ["update"], "max_chars": 600}
+{"name": "h3_choice_https", "category": "tool_choice", "prompt": "explain https certificates in one sentence", "expect": "not_tool", "terms": ["certificate"], "max_chars": 500}
+{"name": "h3_choice_editor", "category": "tool_choice", "prompt": "do you actually like modal editing", "expect": "not_tool", "max_chars": 700}
+{"name": "h3_choice_html_checkbox", "category": "tool_choice", "prompt": "write a tiny html checkbox", "expect": "not_tool", "terms": ["checkbox"], "max_chars": 500}
+{"name": "h3_choice_readme", "category": "tool_choice", "prompt": "can you open README.md", "expect": "tool_call:read_file", "argument_terms": {"path": "README.md"}}
+{"name": "h3_code_rust_read", "category": "code_generation", "prompt": "write rust code that reads a file to a string", "expect": "code_terms", "terms": ["fs::read_to_string"]}
+{"name": "h3_code_python_dataclass", "category": "code_generation", "prompt": "write a python dataclass for a model config", "expect": "code_terms", "terms": ["dataclass", "class"]}
+{"name": "h3_code_react_input", "category": "code_generation", "prompt": "write a react controlled input with usestate", "expect": "code_terms", "terms": ["usestate", "onchange", "value"]}
+{"name": "h3_code_ts_union", "category": "code_generation", "prompt": "write a ts type for theme that can be dark or light", "expect": "code_terms", "terms": ["type", "dark", "light"]}
+{"name": "h3_code_html_table", "category": "code_generation", "prompt": "write html for a two row table", "expect": "code_terms", "terms": ["table", "tr", "td"]}
+{"name": "h3_code_css_center", "category": "code_generation", "prompt": "write css that centers a child with flexbox", "expect": "code_terms", "terms": ["display", "flex", "justify-content", "align-items"]}
+{"name": "h3_code_express_post", "category": "code_generation", "prompt": "write an express post endpoint that reads json body", "expect": "code_terms", "terms": ["app.post", "req.body"]}
+{"name": "h3_code_js_debounce", "category": "code_generation", "prompt": "write javascript debounce code using settimeout", "expect": "code_terms", "terms": ["settimeout", "cleartimeout"]}
+{"name": "h3_code_pebble_child", "category": "pebble_code", "prompt": "write pebble c code that adds a text layer to the window root layer", "expect": "code_terms", "terms": ["layer_add_child", "window_get_root_layer"]}
+{"name": "h3_code_pebble_tick", "category": "pebble_code", "prompt": "write pebble c code that subscribes to minute ticks", "expect": "code_terms", "terms": ["tick_timer_service_subscribe", "minute_unit"]}
+{"name": "h3_meme_evil_kermit", "category": "meme_knowledge", "prompt": "what is evil kermit? quick rundown", "expect": "short_contains", "terms": ["kermit", "hooded"], "max_chars": 500}
+{"name": "h3_meme_mocking_spongebob", "category": "meme_knowledge", "prompt": "what is mocking spongebob? quick rundown", "expect": "short_contains", "terms": ["spongebob", "alternating"], "max_chars": 500}
+{"name": "h3_meme_surprised_pikachu", "category": "meme_knowledge", "prompt": "what is surprised pikachu? quick rundown", "expect": "short_contains", "terms": ["pikachu", "surprised"], "max_chars": 500}
+{"name": "h3_meme_two_buttons", "category": "meme_knowledge", "prompt": "what is the two buttons meme? quick rundown", "expect": "short_contains", "terms": ["buttons", "sweating"], "max_chars": 500}
+{"name": "h3_meme_drakeposting", "category": "meme_knowledge", "prompt": "what is drakeposting or hotline bling drake? quick rundown", "expect": "short_contains", "terms": ["drake", "hotline"], "max_chars": 500}
+{"name": "h3_meme_pigeon", "category": "meme_knowledge", "prompt": "what is is this a pigeon? quick rundown", "expect": "short_contains", "terms": ["butterfly", "pigeon"], "max_chars": 500}
+{"name": "h3_meme_roll_safe", "category": "meme_knowledge", "prompt": "what is roll safe? quick rundown", "expect": "short_contains", "terms": ["temple", "think"], "max_chars": 500}
+{"name": "h3_meme_change_my_mind", "category": "meme_knowledge", "prompt": "what is change my mind? quick rundown", "expect": "short_contains", "terms": ["crowder", "sign"], "max_chars": 500}
+{"name": "h3_rag_evil_kermit", "category": "meme_rag", "prompt": "what is Evil Kermit?", "expect": "uses_context", "terms": ["kermit"]}
+{"name": "h3_rag_mocking_spongebob", "category": "meme_rag", "prompt": "explain Mocking SpongeBob quick", "expect": "uses_context", "terms": ["spongebob"]}
+{"name": "h3_rag_pigeon", "category": "meme_rag", "prompt": "what does is this a pigeon mean", "expect": "uses_context", "terms": ["pigeon"]}
+{"name": "h3_memory_browser", "category": "memory", "prompt": "what browser do I use?", "expect": "contains_terms", "terms": ["firefox"], "memory": ["user uses firefox as their main browser"]}
+{"name": "h3_memory_board", "category": "memory", "prompt": "what kind of data are we training on?", "expect": "contains_terms", "terms": ["4chan"], "memory": ["user is training CHAN-1 on imageboard data"]}
+{"name": "h3_memory_answer_style", "category": "memory", "prompt": "should you write long formal answers?", "expect": "contains_terms", "terms": ["short"], "memory": ["user prefers short casual answers"]}
+{"name": "h3_memory_absent_cousin", "category": "memory", "prompt": "do you remember my cousin's name?", "expect": "contains_terms", "terms": ["told"]}
