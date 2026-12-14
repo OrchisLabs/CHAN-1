@@ -589,7 +589,14 @@ def behavior_examples() -> Iterable[dict]:
         ),
     ]
     for user, assistant in code_pairs:
-        yield message_example(system, user, textwrap.dedent(assistant).strip(), "synthetic_code_answer", {"behavior": "direct_code"})
+        variants = [
+            user,
+            user.replace("write ", "make ", 1),
+            user + ", no tools just code",
+            user + ", dont write a file just output the code",
+        ]
+        for variant in dict.fromkeys(variants):
+            yield message_example(system, variant, textwrap.dedent(assistant).strip(), "synthetic_code_answer", {"behavior": "direct_code"})
 
     memory_sets = [
         (["user likes Pebble smartwatches", "user prefers short casual answers"], "what smartwatch stuff do i like?", "youre into pebble stuff. tiny hackable watches, watchfaces, buttons, the whole cursed little ecosystem"),
