@@ -71,12 +71,26 @@ def main() -> None:
         return source.startswith("github_code") and source != "github_code_tool_negative"
 
     priority_repos = focus_repos(["data/raw/github_code_nubbybubby.jsonl"])
+    priority_meme_terms = {
+        "navy seal copypasta", "lenny face", "forever alone", "rules of the internet",
+        "overly attached girlfriend", "doge", "loss", "rickroll", "trollface", "wojak",
+        "pepe the frog", "gigachad", "frutiger aero", "black cat clapping",
+        "tra la la spongebob", "huss",
+    }
+
+    def priority_meme(row: dict) -> bool:
+        title = ((row.get("metadata") or {}).get("title") or "").lower()
+        return any(term in title for term in priority_meme_terms)
 
     selected = []
     selected.extend(row for row in rows if (row.get("source") or "").startswith("synthetic_"))
     selected.extend(row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in priority_repos)
     selected.extend(sample([row for row in rows if row.get("source") == "mediawiki"], args.wiki, rng))
-    selected.extend(sample([row for row in rows if row.get("source") == "knowyourmeme"], args.memes, rng))
+    meme_rows = [row for row in rows if row.get("source") == "knowyourmeme"]
+    priority_memes = [row for row in meme_rows if priority_meme(row)]
+    priority_ids = {row["id"] for row in priority_memes}
+    selected.extend(priority_memes)
+    selected.extend(sample([row for row in meme_rows if row["id"] not in priority_ids], args.memes, rng))
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in repos and (row.get("metadata") or {}).get("repo") not in priority_repos], args.focus_code, rng))
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") not in repos], args.other_code, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "4chan_archive_sft"], args.archive, rng))
