@@ -22,6 +22,9 @@ def bullet_lines(answer: str) -> int:
     return sum(1 for line in answer.splitlines() if re.match(r"^\s*(?:[-*]|\d+[.)])\s+", line))
 
 
+CORPORATE_RE = re.compile(r"\b(as an ai|how can i (?:help|assist)|i'd be happy to|i would be happy to|certainly!|sure!|let me know if|feel free to ask|i understand that you're)\b", re.I)
+
+
 def score(row: dict, answer: str) -> tuple[bool, str]:
     expect = row["expect"]
     call = extract_tool_call(answer)
@@ -60,6 +63,8 @@ def score(row: dict, answer: str) -> tuple[bool, str]:
         return True, "no tool call"
 
     if expect == "short_casual":
+        if CORPORATE_RE.search(answer):
+            return False, "corporate assistant phrasing"
         return len(answer) < 500, f"len={len(answer)}"
 
     if expect == "uses_context":
@@ -94,6 +99,8 @@ def score(row: dict, answer: str) -> tuple[bool, str]:
         return True, "code terms present"
 
     if expect == "opinionated_casual":
+        if CORPORATE_RE.search(answer):
+            return False, "corporate assistant phrasing"
         if len(answer) >= 900:
             return False, f"opinion too long: len={len(answer)}"
         lowered = answer.lower()

@@ -45,6 +45,12 @@ def infer_memory(user: str) -> str | None:
         value = favorite.group(2).strip().rstrip(".!")
         if 2 <= len(category) <= 40 and 1 <= len(value) <= 120:
             return f"user's favorite {category} is {value}"
+    favorite = re.search(r"^my favorite ([\w -]+?) is\s+(.+)$", text, re.I)
+    if favorite:
+        kind = favorite.group(1).strip().rstrip(".!")
+        value = favorite.group(2).strip().rstrip(".!")
+        if 2 <= len(kind) <= 40 and 1 <= len(value) <= 120:
+            return f"user's favorite {kind} is {value}"
     named = re.search(r"^my ([\w -]+?)(?:'s|’s) name is\s+(.+)$", text, re.I)
     if named:
         relation = named.group(1).strip().rstrip(".!")
@@ -80,6 +86,25 @@ def infer_memory(user: str) -> str | None:
             if 3 <= len(value) <= 180:
                 return prefix + value
     return None
+
+
+def memory_key(fact: str) -> str | None:
+    for prefix in ("user lives in ", "user works at ", "user works on "):
+        if fact.startswith(prefix):
+            return prefix.rstrip()
+    if fact.startswith("user's ") and " is " in fact:
+        return fact.rsplit(" is ", 1)[0]
+    return None
+
+
+def upsert_memory(memory: list[str], fact: str) -> None:
+    key = memory_key(fact)
+    if key:
+        for index, old in enumerate(memory):
+            if memory_key(old) == key:
+                memory[index] = fact
+                return
+    memory.append(fact)
 
 
 def should_retrieve(user: str) -> bool:
@@ -135,7 +160,7 @@ def main() -> None:
         if user in {"/exit", "/quit"}:
             break
         if user.startswith("/remember "):
-            memory.append(user.removeprefix("/remember ").strip())
+            upsert_memory(memory, user.removeprefix("/remember ").strip())
             save_memory(memory_path, memory)
             print("remembered")
             continue
@@ -145,7 +170,7 @@ def main() -> None:
 
         inferred = infer_memory(user)
         if inferred and inferred not in memory:
-            memory.append(inferred)
+            upsert_memory(memory, inferred)
             save_memory(memory_path, memory)
 
         rag_hits = search(rag_db, user, 2) if rag_db and should_retrieve(user) else []
