@@ -951,7 +951,9 @@ def main() -> None:
     random.seed(args.seed)
 
     rows: list[dict] = []
-    for row in take_jsonl(args.threads):
+    thread_input_rows = list(take_jsonl(args.threads))
+    random.shuffle(thread_input_rows)
+    for row in thread_input_rows:
         if len(rows) >= args.max_thread_examples:
             break
         rows.extend(thread_examples(row, args.max_per_thread, args.max_chars, not args.include_dox_dumps))
