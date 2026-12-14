@@ -589,6 +589,44 @@ def behavior_examples() -> Iterable[dict]:
             ```
             """,
         ),
+        (
+            "write a react useeffect timer with cleanup",
+            """
+            ```tsx
+            import { useEffect, useState } from "react";
+
+            export function Timer() {
+              const [seconds, setSeconds] = useState(0);
+
+              useEffect(() => {
+                const timer = setTimeout(() => setSeconds((value) => value + 1), 1000);
+                return () => clearTimeout(timer);
+              }, [seconds]);
+
+              return <span>{seconds}s</span>;
+            }
+            ```
+            """,
+        ),
+        (
+            "write a simple html dashboard shell with sidebar and main panel",
+            """
+            ```html
+            <!doctype html>
+            <html lang="en">
+              <head>
+                <meta charset="utf-8">
+                <title>Dashboard</title>
+                <link rel="stylesheet" href="dashboard.css">
+              </head>
+              <body>
+                <aside class="sidebar">nav</aside>
+                <main class="main-panel">content</main>
+              </body>
+            </html>
+            ```
+            """,
+        ),
     ]
     for user, assistant in code_pairs:
         variants = [
