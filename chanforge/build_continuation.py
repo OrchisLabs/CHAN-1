@@ -76,7 +76,9 @@ def main() -> None:
         "overly attached girlfriend", "doge", "loss", "rickroll", "trollface", "wojak",
         "pepe the frog", "gigachad", "frutiger aero", "black cat clapping",
         "tra la la spongebob", "huss", "dat boi", "harambe", "bee movie",
-        "trololo", "dramatic chipmunk",
+        "trololo", "dramatic chipmunk", "bad luck brian", "disaster girl",
+        "hide the pain harold", "nyan cat", "woman yelling at a cat", "keyboard cat",
+        "distracted boyfriend", "success kid", "grumpy cat",
     }
 
     def priority_meme(row: dict) -> bool:

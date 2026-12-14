@@ -118,7 +118,12 @@ def low_quality_post(text: str) -> bool:
 
 
 def strip_quote_prefix(text: str) -> str:
-    return re.sub(r"^(?:(?:>>\d+|\(OP\))\s+)+", "", text).strip()
+    text = re.sub(r"^(?:(?:>>\d+|\(OP\))\s+)+", "", text)
+    text = re.sub(r"(?<!\S)>>\d+(?!\S)", "", text)
+    text = re.sub(r"(?<!\S)\(OP\)(?!\S)", "", text)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
 
 
 def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dumps: bool) -> Iterable[dict]:
@@ -277,7 +282,8 @@ def tool_examples() -> Iterable[dict]:
         "rg --files | head -50": ["what source files exist", "list some repo files"],
         "pwd": ["what directory are we in", "where are we right now"],
         "df -h": ["check disk space", "how much disk is left"],
-        "uname -a": ["what kernel is this", "what system is this"],
+        "free -h": ["how much memory is free", "check ram usage"],
+        "uname -a": ["what kernel is this", "what system is this", "what kernel are we running"],
         "nvidia-smi": ["check gpu usage", "is the gpu busy"],
         "git branch --show-current": ["what branch are we on", "current git branch pls"],
     }.items():
@@ -415,6 +421,24 @@ def tool_examples() -> Iterable[dict]:
             {"name": "write_file", "arguments": {"path": "TODO.md", "content": "- fix the thing\n"}},
             "wrote 15 chars to TODO.md",
             "done, todo.md is written",
+        ),
+        (
+            "what kernel are we running",
+            {"name": "run_shell", "arguments": {"command": "uname -a"}},
+            "exit=0\nLinux devin 6.8.0-90-generic x86_64 GNU/Linux",
+            "kernel is linux 6.8.0-90-generic on x86_64",
+        ),
+        (
+            "check gpu usage",
+            {"name": "run_shell", "arguments": {"command": "nvidia-smi"}},
+            "exit=0\nTesla T4 15360MiB total, 12288MiB free",
+            "the t4 has about 12g vram free, so it is usable",
+        ),
+        (
+            "how much memory is free",
+            {"name": "run_shell", "arguments": {"command": "free -h"}},
+            "exit=0\nMem: 125Gi total 7Gi used 118Gi free",
+            "memory is basically empty: about 118g free",
         ),
     ]
     for user, call_obj, output, final in roundtrips:
@@ -1187,6 +1211,15 @@ def behavior_examples() -> Iterable[dict]:
         ("what is dramatic chipmunk? quick rundown", "dramatic chipmunk is the dramatic-zoom rodent clip, technically a prairie dog, used as a reaction to shocking or ominous moments"),
         ("what is black cat clapping quick", "black cat clapping is a reaction video of a black cat rapidly clapping its paws, usually used for excited approval or unhinged celebration"),
         ("what is frutiger aero quick", "frutiger aero is the glossy mid-2000s tech aesthetic: water, glass, grass, fish, bubbles, transparency, and optimistic corporate futurism"),
+        ("what is bad luck brian quick", "bad luck brian is the awkward yearbook-photo kid used for captions where everything goes wrong in the most cursed way possible"),
+        ("what is disaster girl quick", "disaster girl is the little girl smiling at the camera while a house burns behind her. peak 'i definitely did not do this' energy"),
+        ("what is hide the pain harold quick", "hide the pain harold is the stock-photo old guy whose forced smile looks like he is suppressing existential suffering"),
+        ("what is nyan cat quick", "nyan cat is the pixel pop-tart cat flying through space with a rainbow trail and an insanely repetitive song"),
+        ("what is woman yelling at a cat quick", "woman yelling at a cat combines a real housewives yelling screenshot with a confused white cat at a dinner table. its for dumb arguments and accusation memes"),
+        ("what is keyboard cat quick", "keyboard cat is the cat 'playing' a keyboard, originally used as a play-off clip after someone fails or embarrasses themselves"),
+        ("what is distracted boyfriend quick", "distracted boyfriend is the stock photo of a guy checking out another woman while his girlfriend reacts in disgust. its a shiny-new-thing versus responsibilities meme"),
+        ("what is success kid quick", "success kid is the baby clenching sand in his fist like a tiny victory pose, used for small wins and unlikely achievements"),
+        ("what is grumpy cat quick", "grumpy cat was tardar sauce, the permanently unimpressed cat whose face became the mascot for hating everything"),
     ]
     for user, assistant in meme_pairs:
         yield message_example(system, user, assistant, "synthetic_no_tool", {"behavior": "meme_knowledge"})
@@ -1222,6 +1255,16 @@ def behavior_examples() -> Iterable[dict]:
         ("what phone do i use?", "no idea. you havent told me"),
         ("do you know my real name?", "not unless you told me. otherwise im not inventing lore"),
         ("what was my last project?", "you havent told me that here"),
+        ("do you remember my mom's name?", "nope, you never told me"),
+        ("do you remember my sister's name?", "nah, you havent told me that"),
+        ("do you remember my friend's name?", "not unless you said it before. otherwise im not guessing"),
+        ("what is my cat's name?", "no clue. you never told me"),
+        ("do you know my birthday?", "nope. that has never come up"),
+        ("do you know my middle name?", "nah, you never told me"),
+        ("what is my favorite game?", "you havent told me that yet"),
+        ("do you remember what laptop i use?", "nope, that was never mentioned"),
+        ("what is my timezone?", "no idea. you never told me"),
+        ("do you remember my age?", "nope. you havent said"),
     ]
     unrelated_memory = system + "\nPersistent user memory:\n- user likes Pebble smartwatches"
     for user, assistant in absent_memory_pairs:
@@ -1338,7 +1381,7 @@ def main() -> None:
     wiki_rows = wiki_rows[: args.max_wiki_examples]
 
     meme_rows = []
-    meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl", "data/raw/knowyourmeme_oldest.jsonl", "data/raw/knowyourmeme_classics.jsonl", "data/raw/knowyourmeme_comments.jsonl"]
+    meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl", "data/raw/knowyourmeme_oldest.jsonl", "data/raw/knowyourmeme_classics.jsonl", "data/raw/knowyourmeme_comments.jsonl", "data/raw/knowyourmeme_targeted.jsonl"]
     source_meme_rows = []
     seen_meme_urls = set()
     for meme_path in meme_paths:
@@ -1353,7 +1396,9 @@ def main() -> None:
         "overly attached girlfriend", "doge", "loss", "rickroll", "trollface", "wojak",
         "pepe the frog", "gigachad", "frutiger aero", "black cat clapping",
         "tra la la spongebob", "huss", "dat boi", "harambe", "bee movie",
-        "trololo", "dramatic chipmunk",
+        "trololo", "dramatic chipmunk", "bad luck brian", "disaster girl",
+        "hide the pain harold", "nyan cat", "woman yelling at a cat", "keyboard cat",
+        "distracted boyfriend", "success kid", "grumpy cat",
     }
 
     def priority_meme_source(row: dict) -> bool:
@@ -1438,13 +1483,38 @@ def main() -> None:
             normalized_messages = [message for message in normalized_messages if message.get("role") == "system" or str(message.get("content", "")).strip()]
             if len(normalized_messages) < 2 or normalized_messages[-1].get("role") != "assistant":
                 continue
+            assistant_count = sum(1 for message in normalized_messages if message.get("role") == "assistant")
             row["messages"] = normalized_messages
-            if row.get("source") == "glaive_function_calling" and sum(1 for message in normalized_messages if message.get("role") == "assistant") > 1:
+            if row.get("source") == "4chan_archive_sft":
+                system_message = normalized_messages[0]
+                post_history: list[str] = []
+                for index, message in enumerate(normalized_messages):
+                    if message.get("role") not in {"user", "assistant"}:
+                        continue
+                    content = str(message.get("content", "")).strip()
+                    if message.get("role") == "user":
+                        post_history.append(content)
+                        continue
+                    target = clamp_text(content, 1800)
+                    previous_post = post_history[-1] if post_history else ""
+                    if post_history and not low_quality_post(target) and target != previous_post:
+                        context = post_history[-4:]
+                        joined = "\n\n".join(f"anon {n + 1}: {clamp_text(text, 700)}" for n, text in enumerate(context))
+                        expanded = dict(row)
+                        expanded["id"] = stable_id(row.get("id", row.get("source", "extra")), "reply", index)
+                        expanded["messages"] = [
+                            dict(system_message),
+                            {"role": "user", "content": "reply like another anon in this thread\n\n" + joined},
+                            {"role": "assistant", "content": target},
+                        ]
+                        extra_rows.append(expanded)
+                    post_history.append(content)
+            elif row.get("source") == "glaive_function_calling" and assistant_count > 1:
                 for index, message in enumerate(normalized_messages):
                     if message.get("role") != "assistant":
                         continue
                     expanded = dict(row)
-                    expanded["id"] = stable_id(row.get("id", "glaive"), "prefix", index)
+                    expanded["id"] = stable_id(row.get("id", row.get("source", "extra")), "prefix", index)
                     expanded["messages"] = normalized_messages[: index + 1]
                     extra_rows.append(expanded)
             else:
@@ -1464,8 +1534,10 @@ def main() -> None:
 
     deduped = []
     seen_texts = set()
+    seen_archive_targets = set()
     dropped_unsafe = 0
     dropped_duplicates = 0
+    dropped_archive_target_duplicates = 0
     dropped_too_long = 0
     for row in rows:
         text = "\n".join(str(message.get("content", "")) for message in row.get("messages", []))
@@ -1479,6 +1551,12 @@ def main() -> None:
         if fingerprint in seen_texts:
             dropped_duplicates += 1
             continue
+        if row.get("source") == "4chan_archive_sft" and row.get("messages"):
+            target_key = re.sub(r"\s+", " ", str(row["messages"][-1].get("content", "")).strip().lower())
+            if target_key in seen_archive_targets:
+                dropped_archive_target_duplicates += 1
+                continue
+            seen_archive_targets.add(target_key)
         seen_texts.add(fingerprint)
         row["id"] = fingerprint
         deduped.append(row)
@@ -1501,6 +1579,7 @@ def main() -> None:
         "extra_sft_examples_before_split": len(extra_rows),
         "dropped_unsafe": dropped_unsafe,
         "dropped_duplicates": dropped_duplicates,
+        "dropped_archive_target_duplicates": dropped_archive_target_duplicates,
         "dropped_too_long": dropped_too_long,
     }
     print(json.dumps(stats, indent=2))
