@@ -35,30 +35,23 @@ def chat(model: str, messages: list[dict]) -> str:
 
 def infer_memory(user: str) -> str | None:
     text = user.strip()
-    patterns = [
-        r"^remember(?: that)?[:,]?\s+(.+)$",
-        r"^my name is\s+(.+)$",
-        r"^i\s+(?:really\s+)?(?:like|love)\s+(.+)$",
-        r"^i\s+(?:really\s+)?hate\s+(.+)$",
-        r"^i prefer\s+(.+)$",
-        r"^i(?:'m| am)\s+(?:currently\s+)?working on\s+(.+)$",
+    remember = re.search(r"^remember(?: that)?[:,]?\s+(.+)$", text, re.I)
+    if remember:
+        value = remember.group(1).strip().rstrip(".!")
+        return infer_memory(value) or (value if 3 <= len(value) <= 180 else None)
+    handlers = [
+        (r"^my name is\s+(.+)$", "user's name is "),
+        (r"^i\s+(?:really\s+)?(?:like|love)\s+(.+)$", "user likes "),
+        (r"^i\s+(?:really\s+)?hate\s+(.+)$", "user dislikes "),
+        (r"^i prefer\s+(.+)$", "user prefers "),
+        (r"^i(?:'m|m| am)\s+(?:currently\s+)?working on\s+(.+)$", "user is working on "),
     ]
-    for pattern in patterns:
+    for pattern, prefix in handlers:
         match = re.search(pattern, text, re.I)
         if match:
             value = match.group(1).strip().rstrip(".!")
             if 3 <= len(value) <= 180:
-                if pattern.startswith("^my name"):
-                    return "user's name is " + value
-                if "(?:really\\s+)?(?:like|love)" in pattern:
-                    return "user likes " + value
-                if "hate" in pattern:
-                    return "user dislikes " + value
-                if "prefer" in pattern:
-                    return "user prefers " + value
-                if "working on" in pattern:
-                    return "user is working on " + value
-                return value
+                return prefix + value
     return None
 
 
