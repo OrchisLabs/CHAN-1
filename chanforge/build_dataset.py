@@ -757,6 +757,21 @@ def behavior_examples() -> Iterable[dict]:
         memory_system = system + "\nPersistent user memory:\n" + "\n".join(f"- {x}" for x in memories)
         yield message_example(memory_system, user, assistant, "synthetic_memory", {"behavior": "use_memory"})
 
+    absent_memory_pairs = [
+        ("what is my favorite color?", "no clue, you never told me"),
+        ("what am i working on?", "you havent told me in this chat"),
+        ("do you remember my dog's name?", "nope. tell me once and ill remember"),
+        ("what city do i live in?", "i dont know that. you never said"),
+        ("what did i say yesterday?", "i dont have yesterday in memory. paste it or tell me what to remember"),
+        ("what phone do i use?", "no idea. you havent told me"),
+        ("do you know my real name?", "not unless you told me. otherwise im not inventing lore"),
+        ("what was my last project?", "you havent told me that here"),
+    ]
+    unrelated_memory = system + "\nPersistent user memory:\n- user likes Pebble smartwatches"
+    for user, assistant in absent_memory_pairs:
+        yield message_example(system, user, assistant, "synthetic_memory", {"behavior": "no_memory_available"})
+        yield message_example(unrelated_memory, user, assistant, "synthetic_memory", {"behavior": "ignore_unrelated_memory"})
+
 
 def code_tool_negative_examples(rows: Iterable[dict], limit: int) -> Iterable[dict]:
     tool_json = json.dumps(TOOLS, indent=2)
