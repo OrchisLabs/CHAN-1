@@ -4,6 +4,7 @@ import argparse
 import sqlite3
 from pathlib import Path
 
+from .build_dataset import severe_abuse
 from .common import clamp_text, jsonl_read
 
 SCHEMA = """
@@ -48,7 +49,7 @@ def build_index(paths: list[str], db_path: str, chunk_chars: int = 2400) -> int:
                 if target and (target.lower(), source) in content_titles:
                     db.execute("INSERT INTO redirects(alias, alias_norm, target, source) VALUES (?, ?, ?, ?)", (title, norm_title(title), target, source))
                 continue
-            if len(text) < 100:
+            if len(text) < 100 or severe_abuse(text):
                 continue
             for index in range(0, min(len(text), chunk_chars * 4), chunk_chars):
                 chunk = text[index : index + chunk_chars]

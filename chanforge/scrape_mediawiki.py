@@ -46,8 +46,11 @@ def remove_file_links(text: str) -> str:
 
 def clean_wikitext(text: str) -> str:
     text = re.sub(r"\{\{[Ee]choes\|([^{}]*)\}\}", r"\1", text)
-    for _ in range(4):
-        text = TEMPLATE_RE.sub("", text)
+    for _ in range(8):
+        cleaned = TEMPLATE_RE.sub("", text)
+        if cleaned == text:
+            break
+        text = cleaned
     text = remove_file_links(text)
     text = re.sub(r"\{\|.*?\|\}", "", text, flags=re.S)
     text = re.sub(r"\[https?://[^\s\]]+\s+([^\]]+)\]", r"\1", text)
@@ -58,7 +61,7 @@ def clean_wikitext(text: str) -> str:
     lines = []
     for line in text.splitlines():
         line = line.strip()
-        if not line or line.startswith("|") or line.startswith("!"):
+        if not line or line.startswith("|") or line.startswith("!") or line.lower().startswith("category:"):
             continue
         line = re.sub(r"^=+\s*(.*?)\s*=+$", r"\1", line)
         line = re.sub(r"^[*#:]+\s*", "", line)
