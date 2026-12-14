@@ -20,10 +20,42 @@ def focus_repos(paths: list[str]) -> set[str]:
     return repos
 
 
+HOLDOUT3_MEME_TITLES = {
+    "evil kermit",
+    "mocking spongebob",
+    "is this a pigeon?",
+    "surprised pikachu",
+    "galaxy brain",
+    "two buttons",
+    "roll safe",
+    "change my mind",
+}
+
+
+def holdout3_meme(row: dict) -> bool:
+    title = str((row.get("metadata") or {}).get("title") or "").strip().lower()
+    return title in HOLDOUT3_MEME_TITLES
+
+
 def sample(rows: list[dict], count: int, rng: random.Random) -> list[dict]:
     rows = list(rows)
     rng.shuffle(rows)
     return rows[:count]
+
+
+def loosen_direct_prompt(row: dict, rng: random.Random) -> dict:
+    prefix = "reply to this anon post\n\n"
+    messages = row.get("messages") or []
+    if (row.get("metadata") or {}).get("format") != "direct_reply" or len(messages) < 2 or rng.random() >= 0.5:
+        return row
+    content = str(messages[-2].get("content", ""))
+    if not content.startswith(prefix):
+        return row
+    loosened = dict(row)
+    loosened["id"] = f"{row.get('id', 'direct')}-chatstyle"
+    loosened["messages"] = [dict(message) for message in messages]
+    loosened["messages"][-2]["content"] = content.removeprefix(prefix)
+    return loosened
 
 
 def main() -> None:
@@ -114,7 +146,7 @@ def main() -> None:
                 selected.append(repeated)
     selected.extend(row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in priority_repos)
     selected.extend(sample([row for row in rows if row.get("source") == "mediawiki"], args.wiki, rng))
-    meme_rows = [row for row in rows if row.get("source") == "knowyourmeme"]
+    meme_rows = [row for row in rows if row.get("source") == "knowyourmeme" and not holdout3_meme(row)]
     priority_memes = [row for row in meme_rows if priority_meme(row)]
     priority_ids = {row["id"] for row in priority_memes}
     selected.extend(priority_memes)
@@ -127,7 +159,7 @@ def main() -> None:
     indirect_thread_rows = [row for row in thread_rows if (row.get("metadata") or {}).get("format") != "direct_reply"]
     direct_ratio = max(0.0, min(1.0, args.direct_thread_ratio))
     direct_thread_count = min(len(direct_thread_rows), int(args.thread * direct_ratio)) if direct_thread_rows else 0
-    selected.extend(sample(direct_thread_rows, direct_thread_count, rng))
+    selected.extend(loosen_direct_prompt(row, rng) for row in sample(direct_thread_rows, direct_thread_count, rng))
     selected.extend(sample(indirect_thread_rows, args.thread - direct_thread_count, rng))
     openhermes_rows = [row for row in rows if row.get("source") == "openhermes"]
     concise_openhermes = [
