@@ -97,9 +97,12 @@ def message_example(system: str, user: str, assistant: str, source: str, metadat
     }
 
 
+EXPLICIT_SPAM_RE = re.compile(r"\b(?:scat|poop|pissing|diaper|cum|cumming|coom|fap|fapping|anal|vagina|penis|pussy|porn|nude|fetish)\b|magnet:\?", re.I)
+
+
 def low_quality_post(text: str) -> bool:
     lowered = text.lower()
-    if "your fortune:" in lowered or lowered.startswith("this board is for the discussion"):
+    if "your fortune:" in lowered or lowered.startswith("this board is for the discussion") or EXPLICIT_SPAM_RE.search(text):
         return True
     words = text.split()
     alpha = sum(ch.isalpha() for ch in text)
@@ -132,7 +135,7 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
         return
     made = 0
     op = posts[0]
-    op_text = clamp_text(op.get("text", "").strip(), 900)
+    op_text = clamp_text(strip_quote_prefix(op.get("text", "").strip()), 900)
     if len(op_text) >= 24 and not low_quality_post(op_text):
         direct_made = 0
         op_id = str(op.get("id") or "")

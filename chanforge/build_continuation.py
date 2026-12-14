@@ -41,6 +41,7 @@ def main() -> None:
     parser.add_argument("--thread", type=int, default=1500)
     parser.add_argument("--openhermes", type=int, default=400)
     parser.add_argument("--glaive", type=int, default=350)
+    parser.add_argument("--code-instruction", type=int, default=600)
     parser.add_argument("--tool-negatives", type=int, default=200)
     parser.add_argument("--code-tool-negatives", type=int, default=300)
     parser.add_argument("--seed", type=int, default=17)
@@ -128,6 +129,13 @@ def main() -> None:
     ]
     selected.extend(sample(concise_openhermes or openhermes_rows, args.openhermes, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "glaive_function_calling"], args.glaive, rng))
+    code_instruction_rows = [row for row in rows if row.get("source") == "code_instruction"]
+    concise_code_instruction = [
+        row for row in code_instruction_rows
+        if len(str((row.get("messages") or [{}])[-1].get("content", ""))) <= 1800
+        and len(str((row.get("messages") or [{}])[-2].get("content", ""))) <= 1200
+    ]
+    selected.extend(sample(concise_code_instruction or code_instruction_rows, args.code_instruction, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "openhermes_tool_negative"], args.tool_negatives, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "github_code_tool_negative"], args.code_tool_negatives, rng))
 

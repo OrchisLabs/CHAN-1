@@ -149,6 +149,11 @@ def convert_row(row: dict, schema: str) -> dict | None:
             user = row["instruction"]
         messages.extend([{"role": "user", "content": user}, {"role": "assistant", "content": row["output"]}])
         return {"id": stable_id("hf_alpaca", user, row["output"]), "source": "hf_instruction", "messages": messages, "metadata": {}}
+    if row.get("query") and row.get("answer"):
+        user = str(row["query"])
+        answer = str(row["answer"])
+        messages = [{"role": "user", "content": user}, {"role": "assistant", "content": answer}]
+        return {"id": stable_id("hf_query", user, answer), "source": "hf_instruction", "messages": messages, "metadata": {"lang": row.get("lang"), "resource": row.get("resource")}}
     return None
 
 
@@ -163,6 +168,8 @@ def stream_rows(dataset: str, split: str, schema: str, max_rows: int | None) -> 
             converted["metadata"]["source_dataset"] = dataset
             if dataset == "AiAF/4chan-boards-sft-datasets":
                 converted["source"] = "4chan_archive_sft"
+            elif dataset in {"sahil2801/CodeAlpaca-20k", "m-a-p/CodeFeedback-Filtered-Instruction", "theblackcat102/evol-codealpaca-v1"}:
+                converted["source"] = "code_instruction"
             yield converted
             count += 1
             if max_rows is not None and count >= max_rows:
