@@ -151,6 +151,19 @@ def should_retrieve(user: str) -> bool:
     return bool(knowledge_intent)
 
 
+def use_conversation_history(user: str) -> bool:
+    stripped = user.strip().lower()
+    continuity = {
+        "yo", "hey", "hi", "hello", "sup", "thanks", "thank you", "thx", "ok", "okay", "yes", "yeah", "no", "nah",
+        "lol", "lmao", "true", "based", "cringe", "why", "how", "wdym", "what", "huh", "u alive", ":/", ":(", ":)",
+    }
+    if stripped in continuity:
+        return True
+    if re.fullmatch(r"[a-z0-9_-]{2,24}", stripped):
+        return False
+    return True
+
+
 def build_system(memory: list[str], rag_hits: list[dict]) -> str:
     system = PERSONA + "\n" + CHAT_STYLE_GUIDE + "\nAvailable tools:\n" + json.dumps(TOOLS, indent=2)
     if memory:
@@ -202,7 +215,8 @@ def main() -> None:
 
         rag_hits = search(rag_db, user, 2) if rag_db and should_retrieve(user) else []
         system = build_system(memory, rag_hits)
-        messages = [{"role": "system", "content": system}] + history[-4:] + [{"role": "user", "content": user}]
+        context = history[-4:] if use_conversation_history(user) else []
+        messages = [{"role": "system", "content": system}] + context + [{"role": "user", "content": user}]
         try:
             answer = chat(args.model, messages)
             recent_answers = [" ".join(m.get("content", "").lower().split()) for m in history[-8:] if m.get("role") == "assistant"]

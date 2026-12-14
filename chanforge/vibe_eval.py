@@ -8,7 +8,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from .build_dataset import PERSONA
-from .chat_cli import build_system, chat
+from .chat_cli import build_system, chat, use_conversation_history
 from .rag_index import search
 
 TURNS = [
@@ -59,7 +59,8 @@ def main() -> None:
         use_rag = bool(re.search(r"\b(what is|what does|who is|tell me about|meme|wiki|explain|origin|lore)\b", lowered))
         rag_hits = search(args.rag_db, turn, 2) if use_rag and Path(args.rag_db).exists() else []
         system = build_system([], rag_hits)
-        answer = chat(args.model, [{"role": "system", "content": system}] + history[-4:] + [{"role": "user", "content": turn}])
+        context = history[-4:] if use_conversation_history(turn) else []
+        answer = chat(args.model, [{"role": "system", "content": system}] + context + [{"role": "user", "content": turn}])
         answer = answer.strip()
         if any(norm(answer) == norm(old) or (len(answer) > 30 and similarity(answer, old) > 0.82) for old in answers[-3:]):
             repeats += 1
