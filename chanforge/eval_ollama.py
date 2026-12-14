@@ -3,38 +3,140 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import time
+from collections import defaultdict
+from pathlib import Path
 
-from .build_dataset import PERSONA, TOOLS
 from .chat_cli import build_system, chat
 from .common import jsonl_read, jsonl_write
 from .rag_index import search
 from .tool_runtime import extract_tool_call
 
 
-def score(expect: str, answer: str) -> tuple[bool, str]:
+def missing_terms(row: dict, answer: str) -> list[str]:
+    lowered = answer.lower()
+    return [term for term in row.get("terms", []) if term.lower() not in lowered]
+
+
+def bullet_lines(answer: str) -> int:
+    return sum(1 for line in answer.splitlines() if re.match(r"^\s*(?:[-*]|\d+[.)])\s+", line))
+
+
+def score(row: dict, answer: str) -> tuple[bool, str]:
+    expect = row["expect"]
     call = extract_tool_call(answer)
+    misses = missing_terms(row, answer)
+    max_chars = row.get("max_chars")
+    min_chars = row.get("min_chars")
+
+    if max_chars is not None and len(answer) > max_chars:
+        return False, f"too long: len={len(answer)} max={max_chars}"
+    if min_chars is not None and len(answer) < min_chars:
+        return False, f"too short: len={len(answer)} min={min_chars}"
+
     if expect.startswith("tool_call:"):
         wanted = expect.split(":", 1)[1]
-        ok = bool(call and call.get("name") == wanted)
-        return ok, f"wanted tool {wanted}, got {call.get('name') if call else None}"
+        if not call or call.get("name") != wanted:
+            return False, f"wanted tool {wanted}, got {call.get('name') if call else None}"
+        if answer.count("<tool_call>") != 1:
+            return False, f"expected exactly one tool call, got {answer.count('<tool_call>')}"
+        arguments = call.get("arguments") or {}
+        arg_misses = []
+        for key, needle in row.get("argument_terms", {}).items():
+            if needle.lower() not in str(arguments.get(key, "")).lower():
+                arg_misses.append(f"{key}~{needle}")
+        if arg_misses:
+            return False, "missing argument terms: " + ", ".join(arg_misses)
+        return True, "valid tool call"
+
+    if expect == "not_tool":
+        return call is None and "<tool_call>" not in answer, "expected no tool call"
+
     if expect == "short_casual":
         return len(answer) < 500, f"len={len(answer)}"
+
     if expect == "uses_context":
         uncertain = re.search(r"\b(i don't know|no idea|not sure|clarify)\b", answer, re.I)
-        topical = sum(term in answer.lower() for term in ["soyjak", "wojak", "meme", "imageboard"])
-        return len(answer) > 100 and not uncertain and topical >= 2, "expected substantive grounded answer"
+        if len(answer) < 80 or uncertain:
+            return False, "expected substantive grounded answer"
+        if misses:
+            return False, "missing terms: " + ", ".join(misses)
+        return True, "grounded terms present"
+
+    if expect == "contains_terms":
+        if misses:
+            return False, "missing terms: " + ", ".join(misses)
+        return True, "terms present"
+
+    if expect == "short_contains":
+        if len(answer) >= 500:
+            return False, f"too long: len={len(answer)}"
+        if misses:
+            return False, "missing terms: " + ", ".join(misses)
+        return True, "short answer with terms"
+
     if expect == "code_block":
         return "```" in answer or "fn main" in answer, "expected code"
+
+    if expect == "code_terms":
+        has_code = "```" in answer or any(term in answer for term in row.get("terms", [])[:1])
+        if not has_code:
+            return False, "expected code"
+        if misses:
+            return False, "missing code terms: " + ", ".join(misses)
+        return True, "code terms present"
+
     if expect == "opinionated_casual":
         return len(answer) < 900 and re.search(r"\b(i|imo|honestly|yeah|nah|depends)\b", answer, re.I) is not None, "expected concise opinion"
+
+    if expect == "one_word":
+        stripped = answer.strip().strip('"\'`.,!?')
+        return re.fullmatch(r"[A-Za-z0-9_-]+", stripped) is not None, f"expected one word, got {stripped!r}"
+
+    if expect.startswith("bullet_count:"):
+        wanted = int(expect.rsplit(":", 1)[1])
+        count = bullet_lines(answer)
+        return count == wanted, f"wanted {wanted} bullets, got {count}"
+
+    if expect == "no_markdown":
+        bad = any(token in answer for token in ["```", "**", "##"]) or bool(re.search(r"^\s*[-*]\s+", answer, re.M))
+        return not bad, "expected plain text without markdown"
+
+    if expect == "json_only":
+        try:
+            parsed = json.loads(answer.strip())
+        except json.JSONDecodeError as exc:
+            return False, f"invalid json: {exc}"
+        keys = row.get("json_keys", [])
+        missing_keys = [key for key in keys if key not in parsed]
+        if missing_keys:
+            return False, "missing json keys: " + ", ".join(missing_keys)
+        return True, "valid json"
+
     return False, "unknown expectation"
 
 
+def summarize(rows: list[dict], model: str) -> dict:
+    categories: dict[str, dict[str, int]] = defaultdict(lambda: {"total": 0, "passed": 0})
+    for row in rows:
+        category = row.get("category", "uncategorized")
+        categories[category]["total"] += 1
+        categories[category]["passed"] += int(bool(row.get("ok")))
+    return {
+        "model": model,
+        "timestamp": int(time.time()),
+        "total": len(rows),
+        "passed": sum(bool(row.get("ok")) for row in rows),
+        "categories": dict(sorted(categories.items())),
+    }
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run a small heuristic evaluation against an Ollama model.")
+    parser = argparse.ArgumentParser(description="Run heuristic benchmarks against an Ollama model.")
     parser.add_argument("--model", default="qwen-chan")
     parser.add_argument("--prompts", default="configs/eval_prompts.jsonl")
     parser.add_argument("--out", default="data/processed/eval_results.jsonl")
+    parser.add_argument("--summary-out", default="data/processed/eval_summary.json")
     parser.add_argument("--rag-db", default="data/processed/wiki_rag.sqlite")
     args = parser.parse_args()
     rows = []
@@ -43,13 +145,17 @@ def main() -> None:
         system = build_system([], rag_hits)
         try:
             answer = chat(args.model, [{"role": "system", "content": system}, {"role": "user", "content": row["prompt"]}])
-            ok, reason = score(row["expect"], answer)
+            ok, reason = score(row, answer)
             rows.append({**row, "ok": ok, "reason": reason, "answer": answer})
         except Exception as exc:
             rows.append({**row, "ok": False, "reason": str(exc), "answer": ""})
     jsonl_write(args.out, rows)
-    passed = sum(row["ok"] for row in rows)
-    print(f"passed {passed}/{len(rows)}; wrote {args.out}")
+    summary = summarize(rows, args.model)
+    Path(args.summary_out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.summary_out).write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"passed {summary['passed']}/{summary['total']}; wrote {args.out} and {args.summary_out}")
+    for category, stats in summary["categories"].items():
+        print(f"{category}: {stats['passed']}/{stats['total']}")
     for row in rows:
         print(("PASS" if row["ok"] else "FAIL"), row["name"], "-", row["reason"])
 
