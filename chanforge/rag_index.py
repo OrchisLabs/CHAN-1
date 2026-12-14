@@ -54,43 +54,46 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
     wanted = " ".join(terms)
     wanted_norm = normalized(wanted)
     try:
-        size_rows = db.execute("SELECT title, SUM(LENGTH(text)) FROM pages GROUP BY title").fetchall()
-        titles = [row[0] for row in size_rows]
-        title_sizes = {title: size or 0 for title, size in size_rows}
+        size_rows = db.execute("SELECT title, source, SUM(LENGTH(text)) FROM pages GROUP BY title, source").fetchall()
+        entries = [{"title": title, "source": source, "size": size or 0} for title, source, size in size_rows]
     except sqlite3.Error:
-        titles = []
-        title_sizes = {}
+        entries = []
 
-    def title_score(title: str) -> tuple:
+    prefer_wiki = "wiki" in query.lower() or "soyjak" in query.lower()
+
+    def title_score(entry: dict) -> tuple:
+        title = entry["title"]
         title_norm = normalized(title)
         overlap = sum(term in title_norm for term in terms)
         exact = int(bool(wanted_norm) and title_norm == wanted_norm)
         contained = int(bool(wanted_norm) and len(wanted_norm) > 3 and wanted_norm in title_norm)
         exact_casefold = int(title.lower() == wanted.lower())
         exact_surface = int(title in query)
-        size_preference = -title_sizes.get(title, 0) if exact else len(title_norm)
-        return (-exact, -contained, -exact_surface, -exact_casefold, -overlap, size_preference, len(title_norm), title_norm)
+        size_preference = -entry["size"] if exact else len(title_norm)
+        is_kym = entry["source"] == "knowyourmeme"
+        source_preference = int(is_kym if prefer_wiki else not is_kym)
+        return (-exact, -contained, -exact_surface, -exact_casefold, source_preference, -overlap, size_preference, len(title_norm), title_norm)
 
-    ranked_titles = sorted((title for title in titles if sum(term in normalized(title) for term in terms) or normalized(title) == wanted_norm), key=title_score)
+    ranked_entries = sorted((entry for entry in entries if sum(term in normalized(entry["title"]) for term in terms) or normalized(entry["title"]) == wanted_norm), key=title_score)
     direct_rows = []
-    if ranked_titles and wanted_norm:
-        best = ranked_titles[0]
-        best_exact, best_contained, _, _, best_overlap, _, _, _ = title_score(best)
+    if ranked_entries and wanted_norm:
+        best = ranked_entries[0]
+        best_exact, best_contained, _, _, _, best_overlap, _, _, _ = title_score(best)
         if best_exact or best_contained or best_overlap <= -max(1, min(len(terms), 2)):
             try:
                 direct_rows = db.execute(
-                    "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank FROM pages WHERE title = ? LIMIT 1",
-                    (best,),
+                    "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank, source FROM pages WHERE title = ? AND source = ? LIMIT 1",
+                    (best["title"], best["source"]),
                 ).fetchall()
             except sqlite3.Error:
                 direct_rows = []
     if direct_rows:
         db.close()
-        return [{"title": title, "snippet": snippet, "text": text, "rank": rank} for title, snippet, text, rank in direct_rows]
+        return [{"title": title, "snippet": snippet, "text": text, "rank": rank, "source": source} for title, snippet, text, rank, source in direct_rows]
 
     try:
         rows = db.execute(
-            "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank FROM pages WHERE pages MATCH ? ORDER BY rank LIMIT ?",
+            "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank, source FROM pages WHERE pages MATCH ? ORDER BY rank LIMIT ?",
             (fts_query, max(limit * 10, 30)),
         ).fetchall()
     except sqlite3.Error:
@@ -98,13 +101,15 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
     db.close()
 
     def rerank(row: tuple) -> tuple:
-        title, _, text, rank = row
+        title, _, text, rank, source = row
         title_norm = normalized(title)
         text_lower = text.lower()
         title_hits = sum(term in title_norm for term in terms)
         body_hits = sum(term in text_lower for term in terms)
         exact_title = title_norm == wanted_norm or title_norm in normalized(query) or wanted_norm in title_norm
-        return (-int(exact_title), -title_hits, -body_hits, rank)
+        is_kym = source == "knowyourmeme"
+        source_preference = int(is_kym if prefer_wiki else not is_kym)
+        return (-int(exact_title), source_preference, -title_hits, -body_hits, rank)
 
     rows.sort(key=rerank)
     deduped = []
@@ -116,7 +121,7 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
         deduped.append(row)
         if len(deduped) >= limit:
             break
-    return [{"title": title, "snippet": snippet, "text": text, "rank": rank} for title, snippet, text, rank in deduped]
+    return [{"title": title, "snippet": snippet, "text": text, "rank": rank, "source": source} for title, snippet, text, rank, source in deduped]
 
 
 def main() -> None:
