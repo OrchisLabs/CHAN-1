@@ -425,15 +425,16 @@ def behavior_examples() -> Iterable[dict]:
         [("im bored", "fair. either ship something cursed or go outside for ten minutes"), ("outside sounds lame", "then build the cursed thing. problem solved")],
     ]
     for turns in dialogues:
-        messages = [{"role": "system", "content": system}]
-        for user, assistant in turns:
-            messages.extend([{"role": "user", "content": user}, {"role": "assistant", "content": assistant}])
-        yield {
-            "id": stable_id("synthetic_dialogue", turns[-1][0], turns[-1][1]),
-            "source": "synthetic_no_tool",
-            "messages": messages,
-            "metadata": {"behavior": "casual_dialogue"},
-        }
+        for end in range(len(turns)):
+            messages = [{"role": "system", "content": system}]
+            for user, assistant in turns[: end + 1]:
+                messages.extend([{"role": "user", "content": user}, {"role": "assistant", "content": assistant}])
+            yield {
+                "id": stable_id("synthetic_dialogue", turns[end][0], turns[end][1], end),
+                "source": "synthetic_no_tool",
+                "messages": messages,
+                "metadata": {"behavior": "casual_dialogue"},
+            }
 
     code_pairs = [
         (
