@@ -884,6 +884,7 @@ def main() -> None:
         "data/raw/github_code_pebble_all.jsonl",
         "data/raw/github_code_pebble_all_xl.jsonl",
         "data/raw/pebble_store_code.jsonl",
+        "data/raw/github_code_rhythm.jsonl",
         "data/raw/local_musicos_code.jsonl",
     ]
     source_code_rows = []
