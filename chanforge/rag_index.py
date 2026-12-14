@@ -8,25 +8,51 @@ from .common import clamp_text, jsonl_read
 
 SCHEMA = """
 CREATE VIRTUAL TABLE IF NOT EXISTS pages USING fts5(title, text, source, tokenize='porter unicode61');
+CREATE TABLE IF NOT EXISTS redirects(alias TEXT, alias_norm TEXT, target TEXT, source TEXT);
 """
+
+
+def norm_title(value: str) -> str:
+    import re
+
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", value.lower())).strip()
+
+
+def redirect_target(row: dict) -> str:
+    import re
+
+    target = (row.get("redirect_target") or "").strip()
+    if target:
+        return target
+    match = re.match(r"REDIRECT\s+(?:\[\[)?([^\]\n]+?)(?:\]\])?\s*$", (row.get("text") or "").strip(), re.I)
+    return match.group(1).strip() if match else ""
 
 
 def build_index(paths: list[str], db_path: str, chunk_chars: int = 2400) -> int:
     db = sqlite3.connect(db_path)
     db.execute("DROP TABLE IF EXISTS pages")
+    db.execute("DROP TABLE IF EXISTS redirects")
     db.executescript(SCHEMA)
     count = 0
     for path in paths:
         if not Path(path).exists():
             continue
-        for row in jsonl_read(path):
+        rows = list(jsonl_read(path))
+        content_titles = {((row.get("title") or "").lower(), row.get("source") or "wiki") for row in rows if not row.get("is_redirect")}
+        for row in rows:
             text = (row.get("text") or "").strip()
             title = row.get("title") or "untitled"
-            if len(text) < 100 or row.get("is_redirect"):
+            source = row.get("source") or "wiki"
+            if row.get("is_redirect"):
+                target = redirect_target(row)
+                if target and (target.lower(), source) in content_titles:
+                    db.execute("INSERT INTO redirects(alias, alias_norm, target, source) VALUES (?, ?, ?, ?)", (title, norm_title(title), target, source))
+                continue
+            if len(text) < 100:
                 continue
             for index in range(0, min(len(text), chunk_chars * 4), chunk_chars):
                 chunk = text[index : index + chunk_chars]
-                db.execute("INSERT INTO pages(title, text, source) VALUES (?, ?, ?)", (title, chunk, row.get("source") or "wiki"))
+                db.execute("INSERT INTO pages(title, text, source) VALUES (?, ?, ?)", (title, chunk, source))
                 count += 1
     db.commit()
     db.close()
@@ -34,7 +60,7 @@ def build_index(paths: list[str], db_path: str, chunk_chars: int = 2400) -> int:
 
 
 QUESTION_STOPWORDS = {
-    "a", "about", "an", "and", "are", "be", "can", "does", "do", "give", "i", "im", "in", "is", "it", "lazy", "like", "me", "mean", "meme", "memes", "of", "on", "please", "quick", "rundown", "say", "tell", "the", "to", "was", "what", "whats", "who", "wiki", "with", "you",
+    "a", "about", "an", "and", "are", "be", "can", "does", "do", "give", "i", "im", "imageboard", "in", "is", "it", "lazy", "like", "me", "mean", "meme", "memes", "of", "on", "please", "quick", "rundown", "say", "slang", "tell", "the", "to", "was", "what", "whats", "who", "wiki", "with", "you",
 }
 
 
@@ -60,6 +86,21 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
         entries = []
 
     prefer_wiki = "wiki" in query.lower() or "soyjak" in query.lower()
+
+    if wanted_norm:
+        try:
+            redirect = db.execute("SELECT target, source FROM redirects WHERE alias_norm = ? LIMIT 1", (wanted_norm,)).fetchone()
+        except sqlite3.Error:
+            redirect = None
+        if redirect:
+            target, source = redirect
+            rows = db.execute(
+                "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank, source FROM pages WHERE LOWER(title) = LOWER(?) AND source = ? LIMIT 1",
+                (target, source),
+            ).fetchall()
+            if rows:
+                db.close()
+                return [{"title": title, "snippet": snippet, "text": text, "rank": rank, "source": source} for title, snippet, text, rank, source in rows]
 
     def title_score(entry: dict) -> tuple:
         title = entry["title"]
