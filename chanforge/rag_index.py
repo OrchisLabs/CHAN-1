@@ -34,7 +34,7 @@ def build_index(paths: list[str], db_path: str, chunk_chars: int = 2400) -> int:
 
 
 QUESTION_STOPWORDS = {
-    "a", "about", "an", "and", "are", "be", "can", "does", "do", "give", "i", "im", "is", "it", "lazy", "like", "me", "of", "on", "please", "quick", "rundown", "say", "tell", "the", "to", "was", "what", "whats", "who", "wiki", "with", "you",
+    "a", "about", "an", "and", "are", "be", "can", "does", "do", "give", "i", "im", "in", "is", "it", "lazy", "like", "me", "mean", "meme", "memes", "of", "on", "please", "quick", "rundown", "say", "tell", "the", "to", "was", "what", "whats", "who", "wiki", "with", "you",
 }
 
 
@@ -68,7 +68,8 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
         contained = int(bool(wanted_norm) and len(wanted_norm) > 3 and wanted_norm in title_norm)
         exact_casefold = int(title.lower() == wanted.lower())
         exact_surface = int(title in query)
-        return (-exact, -contained, -exact_surface, -exact_casefold, -overlap, -title_sizes.get(title, 0), len(title_norm), title_norm)
+        size_preference = -title_sizes.get(title, 0) if exact else len(title_norm)
+        return (-exact, -contained, -exact_surface, -exact_casefold, -overlap, size_preference, len(title_norm), title_norm)
 
     ranked_titles = sorted((title for title in titles if sum(term in normalized(title) for term in terms) or normalized(title) == wanted_norm), key=title_score)
     direct_rows = []
@@ -78,8 +79,8 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
         if best_exact or best_contained or best_overlap <= -max(1, min(len(terms), 2)):
             try:
                 direct_rows = db.execute(
-                    "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank FROM pages WHERE title = ? LIMIT ?",
-                    (best, limit),
+                    "SELECT title, snippet(pages, 1, '[', ']', ' … ', 12), text, bm25(pages) AS rank FROM pages WHERE title = ? LIMIT 1",
+                    (best,),
                 ).fetchall()
             except sqlite3.Error:
                 direct_rows = []
@@ -106,7 +107,16 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
         return (-int(exact_title), -title_hits, -body_hits, rank)
 
     rows.sort(key=rerank)
-    return [{"title": title, "snippet": snippet, "text": text, "rank": rank} for title, snippet, text, rank in rows[:limit]]
+    deduped = []
+    seen_titles = set()
+    for row in rows:
+        if row[0] in seen_titles:
+            continue
+        seen_titles.add(row[0])
+        deduped.append(row)
+        if len(deduped) >= limit:
+            break
+    return [{"title": title, "snippet": snippet, "text": text, "rank": rank} for title, snippet, text, rank in deduped]
 
 
 def main() -> None:
