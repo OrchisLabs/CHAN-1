@@ -245,23 +245,24 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
         yield message_example(system, user, assistant, "mediawiki", {"title": title, "chunk": n, "url": row.get("url")})
 
 
-def meme_examples(row: dict, max_chars: int) -> Iterable[dict]:
+def meme_examples(row: dict, max_chars: int, variant: int = 0) -> Iterable[dict]:
     text = (row.get("text") or "").strip()
     title = row.get("title") or "this meme"
     if len(text) < 300 or unsafe_example(text) or likely_dox_dump(text):
         return
     display_title = title.split("/")[-1].strip() or title
-    user = random.choice(
-        [
-            f"what is the {display_title} meme?",
-            f"explain {display_title} quick",
-            f"give me the rundown on {display_title}",
-            f"what does {display_title} mean?",
-        ]
-    )
+    user_choices = [
+        f"what is the {display_title} meme?",
+        f"explain {display_title} quick",
+        f"give me the rundown on {display_title}",
+        f"what does {display_title} mean?",
+    ]
+    title_index = sum(ord(char) for char in title) + variant
+    user = user_choices[title_index % len(user_choices)]
     quick = "quick" in user or user.startswith(("what is", "what does"))
     summary = compact_wiki_summary(text, 380 if quick else 650)
-    assistant = random.choice(["quick version: ", "basically: ", "lol ok: "]) + summary
+    intros = ["quick version: ", "basically: ", "lol ok: "]
+    assistant = intros[title_index % len(intros)] + summary
     metadata = {"title": title, "url": row.get("url"), "tags": row.get("tags", [])}
     yield message_example(PERSONA, user, assistant, "knowyourmeme", {**metadata, "format": "direct"})
     tool_json = json.dumps(TOOLS, indent=2)
@@ -304,7 +305,7 @@ def tool_examples() -> Iterable[dict]:
         "git status --short": ["is the repo dirty", "git status real quick", "what files changed"],
         "pytest -q": ["run the tests", "can u run pytest", "test this real quick"],
         "pytest -m 'not slow'": ["run the tests but only the fast ones", "fast tests only pls"],
-        "ls -la": ["what files are in here", "show the project root files"],
+        "ls -la": ["what files are in here", "show the project root files", "show everything in this directory", "list the project files"],
         "rg --files | head -50": ["what source files exist", "list some repo files"],
         "pwd": ["what directory are we in", "where are we right now"],
         "df -h": ["check disk space", "how much disk is left"],
@@ -312,6 +313,8 @@ def tool_examples() -> Iterable[dict]:
         "uname -a": ["what kernel is this", "what system is this", "what kernel are we running"],
         "nvidia-smi": ["check gpu usage", "is the gpu busy"],
         "git branch --show-current": ["what branch are we on", "current git branch pls"],
+        "ps aux --sort=-%cpu | head -10": ["what is eating cpu right now", "which processes are hogging cpu", "top processes pls"],
+        "ip -brief addr": ["show network addresses", "what network interfaces are up", "ip addresses pls"],
     }.items():
         scenarios.extend((prompt, "run_shell", {"command": command}) for prompt in prompts)
 
@@ -483,6 +486,24 @@ def tool_examples() -> Iterable[dict]:
             {"name": "run_shell", "arguments": {"command": "free -h"}},
             "exit=0\nMem: 125Gi total 7Gi used 118Gi free",
             "memory is basically empty: about 118g free",
+        ),
+        (
+            "what is eating cpu right now",
+            {"name": "run_shell", "arguments": {"command": "ps aux --sort=-%cpu | head -10"}},
+            "exit=0\npython train_qlora.py 180%\npython eval_ollama.py 12%",
+            "training is eating cpu right now; train_qlora is around 180%",
+        ),
+        (
+            "show network addresses",
+            {"name": "run_shell", "arguments": {"command": "ip -brief addr"}},
+            "exit=0\nlo UNKNOWN 127.0.0.1/8\neth0 UP 10.0.2.15/24",
+            "loopback is 127.0.0.1 and eth0 is 10.0.2.15",
+        ),
+        (
+            "show everything in this directory",
+            {"name": "run_shell", "arguments": {"command": "ls -la"}},
+            "exit=0\nREADME.md\nconfigs\ndata\nchanforge",
+            "the directory has readme, configs, data, and chanforge",
         ),
     ]
     for user, call_obj, output, final in roundtrips:
@@ -1469,7 +1490,9 @@ def main() -> None:
     remaining_meme_rows = [row for row in source_meme_rows if not priority_meme_source(row)]
     random.shuffle(remaining_meme_rows)
     for row in priority_meme_rows + remaining_meme_rows:
-        meme_rows.extend(meme_examples(row, args.max_chars))
+        repeat_count = 3 if priority_meme_source(row) else 1
+        for variant in range(repeat_count):
+            meme_rows.extend(meme_examples(row, args.max_chars, variant))
         if len(meme_rows) >= args.max_meme_examples:
             break
     meme_rows = meme_rows[: args.max_meme_examples]

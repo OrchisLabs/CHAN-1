@@ -142,6 +142,25 @@ def sample_relevant_direct(rows: list[dict], count: int, rng: random.Random) -> 
     return selected_rows[:count]
 
 
+def heldout_benchmark_prompts() -> set[str]:
+    prompts = set()
+    for name in ["benchmark_prompts_holdout2.jsonl", "benchmark_prompts_holdout3.jsonl", "benchmark_prompts_holdout4.jsonl"]:
+        path = Path("configs") / name
+        if not path.exists():
+            continue
+        for row in jsonl_read(path):
+            prompts.add(" ".join(str(row.get("prompt") or "").lower().split()))
+    return prompts
+
+
+def exact_benchmark_prompt(row: dict, prompts: set[str]) -> bool:
+    messages = row.get("messages") or []
+    if len(messages) < 2:
+        return False
+    user = " ".join(str(messages[-2].get("content") or "").lower().split())
+    return user in prompts
+
+
 def loosen_direct_prompt(row: dict, rng: random.Random) -> dict:
     prefix = "reply to this anon post\n\n"
     messages = row.get("messages") or []
@@ -181,6 +200,9 @@ def main() -> None:
     rng = random.Random(args.seed)
 
     rows = list(jsonl_read(args.train))
+    heldout_prompts = heldout_benchmark_prompts()
+    rows_before_benchmark_filter = len(rows)
+    rows = [row for row in rows if not exact_benchmark_prompt(row, heldout_prompts)]
     repos = focus_repos([
         "data/raw/github_code_pebble.jsonl",
         "data/raw/pebble_os_code.jsonl",
@@ -293,6 +315,7 @@ def main() -> None:
         "train": train_count,
         "validation": validation_count,
         "focus_repos": len(repos),
+        "dropped_exact_holdout_prompts": rows_before_benchmark_filter - len(rows),
         "sources": dict(Counter(row.get("source") for row in selected)),
     }
     print(json.dumps(stats, indent=2))
