@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import urllib.request
 from pathlib import Path
 
@@ -30,6 +31,15 @@ def chat(model: str, messages: list[dict]) -> str:
     with urllib.request.urlopen(req, timeout=300) as response:
         data = json.loads(response.read().decode())
     return (data.get("message") or {}).get("content", "")
+
+
+def should_retrieve(user: str) -> bool:
+    lowered = user.lower()
+    if re.search(r"\b(write|code|debug|fix|compile|implement|function|script|typescript|tsx|javascript|html|css|rust|swift|pebble c)\b", lowered):
+        return False
+    if len(lowered.split()) <= 5:
+        return True
+    return bool(re.search(r"\b(wiki|meme|mean|meaning|what is|what does|who is|explain|rundown|tell me about)\b", lowered))
 
 
 def build_system(memory: list[str], rag_hits: list[dict]) -> str:
@@ -76,7 +86,7 @@ def main() -> None:
             print("\n".join(f"- {x}" for x in memory) or "no memories")
             continue
 
-        rag_hits = search(rag_db, user, 2) if rag_db else []
+        rag_hits = search(rag_db, user, 2) if rag_db and should_retrieve(user) else []
         system = build_system(memory, rag_hits)
         messages = [{"role": "system", "content": system}] + history[-10:] + [{"role": "user", "content": user}]
         try:

@@ -112,6 +112,15 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
         return (-int(exact_title), source_preference, -title_hits, -body_hits, rank)
 
     rows.sort(key=rerank)
+    required_hits = 1 if len(terms) == 1 else 2
+
+    def hit_count(row: tuple) -> int:
+        title, _, text, _, _ = row
+        title_norm = normalized(title)
+        text_lower = text.lower()
+        return sum(term in title_norm for term in terms) + sum(term in text_lower for term in terms)
+
+    rows = [row for row in rows if hit_count(row) >= required_hits]
     deduped = []
     seen_titles = set()
     for row in rows:
