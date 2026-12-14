@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 # Live catalog only by default. Add --include-archive yourself if you really want days of API crawling.
 python3 -m chanforge.scrape_4chan \
-  --max-threads-per-board "${FOURCHAN_THREADS_PER_BOARD:-1000}" \
+  --max-threads-per-board "${FOURCHAN_THREADS_PER_BOARD:-20}" \
   --out data/raw/4chan.jsonl
 
 python3 -m chanforge.scrape_mediawiki \
@@ -75,8 +75,8 @@ if [ -d /home/ubuntu/repos/MusicOS ]; then
 fi
 
 python3 -m chanforge.ingest_aiaf_4chan \
-  --rows-per-board "${AIAF_ROWS_PER_BOARD:-300}" \
-  --scan-limit-per-board "${AIAF_SCAN_LIMIT_PER_BOARD:-2500}" \
+  --rows-per-board "${AIAF_ROWS_PER_BOARD:-1000}" \
+  --scan-limit-per-board "${AIAF_SCAN_LIMIT_PER_BOARD:-5000}" \
   --out data/raw/4chan_archive_sft.jsonl
 
 python3 -m chanforge.ingest_hf_sft \
@@ -96,7 +96,7 @@ python3 -m chanforge.build_dataset \
   --max-thread-examples "${THREAD_EXAMPLES:-20000}" \
   --max-per-thread "${MAX_PER_THREAD:-10}" \
   --max-wiki-examples "${WIKI_EXAMPLES:-2500}" \
-  --max-code-examples "${CODE_EXAMPLES:-3000}" \
+  --max-code-examples "${CODE_EXAMPLES:-10000}" \
   --extra-sft data/raw/4chan_archive_sft.jsonl \
   --extra-sft data/raw/openhermes_sft.jsonl \
   --extra-sft data/raw/glaive_sft.jsonl
