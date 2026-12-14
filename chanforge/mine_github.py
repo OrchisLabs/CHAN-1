@@ -15,8 +15,12 @@ from urllib.parse import quote, urlencode
 from .common import USER_AGENT, clamp_text, jsonl_write, stable_id
 
 CODE_EXTENSIONS = {
-    ".py", ".js", ".ts", ".tsx", ".jsx", ".rs", ".swift", ".c", ".h", ".cpp", ".hpp",
-    ".cs", ".java", ".kt", ".go", ".lua", ".gd", ".hx", ".hxml", ".json", ".toml", ".yaml", ".yml",
+    ".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".html", ".htm", ".vue", ".svelte",
+    ".rs", ".swift", ".c", ".h", ".cpp", ".hpp", ".cs", ".java", ".kt", ".go", ".lua", ".gd",
+    ".hx", ".hxml", ".json", ".toml", ".yaml", ".yml",
+}
+PRIMARY_CODE_EXTENSIONS = {
+    ".py", ".rs", ".swift", ".hx", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".html", ".vue", ".svelte", ".c", ".cpp", ".go", ".lua",
 }
 SKIP_DIRS = {"node_modules", ".git", "target", "build", "dist", "vendor", "__pycache__", "Pods"}
 SKIP_FILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "Cargo.lock", "Podfile.lock"}
@@ -70,7 +74,7 @@ def scan_archive(blob: bytes, repo: dict, max_files: int, max_file_chars: int) -
             ext = Path(path).suffix.lower()
             if ext not in CODE_EXTENSIONS or Path(path).name in SKIP_FILES:
                 continue
-            priority = 0 if ext in {".py", ".rs", ".swift", ".hx", ".ts", ".tsx", ".js", ".jsx", ".c", ".cpp", ".go", ".lua"} else 1
+            priority = 0 if ext in PRIMARY_CODE_EXTENSIONS else 1
             lowered = [part.lower() for part in parts[1:-1]]
             source_rank = 0 if any(part in {"source", "src", "lib", "app", "packages"} for part in lowered) else 1
             if "docs" in lowered or "examples" in lowered or path.startswith("."):
@@ -116,7 +120,7 @@ def scan_selective(repo: dict, max_files: int, max_file_chars: int, token: str |
             continue
         if entry.get("size", 0) > max_file_chars * 4:
             continue
-        priority = 0 if ext in {".py", ".rs", ".swift", ".hx", ".ts", ".tsx", ".js", ".jsx", ".c", ".cpp", ".go", ".lua"} else 1
+        priority = 0 if ext in PRIMARY_CODE_EXTENSIONS else 1
         lowered = [part.lower() for part in parts[:-1]]
         source_rank = 0 if any(part in {"source", "src", "lib", "app", "packages"} for part in lowered) else 1
         if "docs" in lowered or "examples" in lowered or path.startswith("."):

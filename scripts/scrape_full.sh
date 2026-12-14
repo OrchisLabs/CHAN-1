@@ -40,6 +40,33 @@ python3 -m chanforge.mine_github \
   --mode zip \
   --out data/raw/github_code_pebble.jsonl
 
+python3 -m chanforge.mine_github \
+  --no-search \
+  --seed-repo coredevices/PebbleOS \
+  --seed-repo google/pebble \
+  --seed-repo pebble-dev/RebbleOS \
+  --max-files-per-repo "${PEBBLE_OS_FILES_PER_REPO:-140}" \
+  --max-file-chars 16000 \
+  --mode selective \
+  --out data/raw/pebble_os_code.jsonl
+
+python3 -m chanforge.mine_github \
+  --no-search \
+  --seed-repo processing/p5.js-web-editor \
+  --seed-repo TriliumNext/Trilium \
+  --seed-repo coder/code-server \
+  --seed-repo outline/outline \
+  --seed-repo element-hq/element-web \
+  --seed-repo bitwarden/clients \
+  --seed-repo laurent22/joplin \
+  --seed-repo jitsi/jitsi-meet \
+  --seed-repo atom/atom \
+  --seed-repo mempool/mempool \
+  --max-files-per-repo "${WEB_FILES_PER_REPO:-55}" \
+  --max-file-chars 16000 \
+  --mode selective \
+  --out data/raw/github_code_web.jsonl
+
 if [ -d /home/ubuntu/repos/MusicOS ]; then
   python3 -m chanforge.scan_local_code /home/ubuntu/repos/MusicOS \
     --repo-name HenryTheAddict/MusicOS \

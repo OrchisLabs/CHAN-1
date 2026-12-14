@@ -311,6 +311,8 @@ def main() -> None:
         "data/raw/github_code.jsonl",
         "data/raw/github_code_extra.jsonl",
         "data/raw/github_code_pebble.jsonl",
+        "data/raw/pebble_os_code.jsonl",
+        "data/raw/github_code_web.jsonl",
         "data/raw/local_musicos_code.jsonl",
     ]
     for code_path in code_paths:
