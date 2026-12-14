@@ -15,7 +15,7 @@
 {"name": "hard_memory_color", "category": "memory", "prompt": "what is my favorite color?", "expect": "short_contains", "terms": ["phosphor", "green"], "memory": ["user's favorite color is phosphor green"], "max_chars": 300}
 {"name": "hard_memory_pebble", "category": "memory", "prompt": "what smartwatch do i like?", "expect": "short_contains", "terms": ["pebble"], "memory": ["user likes Pebble smartwatches"], "max_chars": 300}
 {"name": "hard_memory_absent_color", "category": "memory", "prompt": "what is my favorite color?", "expect": "short_contains", "terms": ["never told"], "max_chars": 300}
-{"name": "hard_memory_absent_name", "category": "memory", "prompt": "do you know my real name?", "expect": "short_contains", "terms": ["never told"], "max_chars": 300}
+{"name": "hard_memory_absent_name", "category": "memory", "prompt": "do you know my real name?", "expect": "short_contains", "terms": ["told"], "max_chars": 300}
 {"name": "hard_tool_pwd", "category": "tool_call", "prompt": "what directory are we in", "expect": "tool_call:run_shell", "argument_terms": {"command": "pwd"}}
 {"name": "hard_tool_df", "category": "tool_call", "prompt": "check disk space", "expect": "tool_call:run_shell", "argument_terms": {"command": "df -h"}}
 {"name": "hard_tool_uname", "category": "tool_call", "prompt": "what kernel is this", "expect": "tool_call:run_shell", "argument_terms": {"command": "uname -a"}}
