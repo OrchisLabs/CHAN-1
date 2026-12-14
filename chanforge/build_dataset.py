@@ -102,7 +102,7 @@ def low_quality_post(text: str) -> bool:
     alpha = sum(ch.isalpha() for ch in text)
     visible = sum(not ch.isspace() for ch in text)
     linkish = text.count("http") + text.count("voca.ro") + text.count("rentry.org")
-    quote_lines = sum(1 for line in text.splitlines() if line.strip().startswith(">") or line.strip().startswith("Previous"))
+    quote_lines = sum(1 for line in text.splitlines() if line.strip().startswith(">>") or line.strip().startswith("Previous"))
     if len(text) < 24 or len(words) < 4:
         return True
     if visible and alpha / max(1, visible) < 0.35:
