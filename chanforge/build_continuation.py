@@ -280,7 +280,7 @@ def main() -> None:
     direct_ratio = max(0.0, min(1.0, args.direct_thread_ratio))
     direct_thread_count = min(len(direct_thread_rows), int(args.thread * direct_ratio)) if direct_thread_rows else 0
     selected.extend(loosen_direct_prompt(row, rng) for row in sample_relevant_direct(direct_thread_rows, direct_thread_count, rng))
-    selected.extend(sample(indirect_thread_rows, args.thread - direct_thread_count, rng))
+    selected.extend(sample_relevant_archive(indirect_thread_rows, args.thread - direct_thread_count, rng))
     openhermes_rows = [row for row in rows if row.get("source") == "openhermes"]
     concise_openhermes = [
         row for row in openhermes_rows
