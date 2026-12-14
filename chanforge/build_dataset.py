@@ -891,8 +891,14 @@ def main() -> None:
         "data/raw/local_musicos_code.jsonl",
     ]
     source_code_rows = []
+    seen_code_files = set()
     for code_path in code_paths:
-        source_code_rows.extend(take_jsonl(code_path))
+        for row in take_jsonl(code_path):
+            key = (row.get("repo"), row.get("path"))
+            if key in seen_code_files:
+                continue
+            seen_code_files.add(key)
+            source_code_rows.append(row)
     random.shuffle(source_code_rows)
     for row in source_code_rows:
         code_rows.extend(code_examples(row, args.max_chars))
