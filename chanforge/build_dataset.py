@@ -299,6 +299,30 @@ def tool_examples() -> Iterable[dict]:
             "chanforge/train_qlora.py:42:tokenizer = AutoTokenizer.from_pretrained(...)",
             "tokenizer setup is in chanforge/train_qlora.py around line 42",
         ),
+        (
+            "read package.json",
+            {"name": "read_file", "arguments": {"path": "package.json"}},
+            '{"dependencies":{"react":"19.2.0","vite":"7.3.1"}}',
+            "package.json has react 19.2.0 and vite 7.3.1",
+        ),
+        (
+            "run the tests",
+            {"name": "run_shell", "arguments": {"command": "pytest -q"}},
+            "exit=1\n2 failed, 18 passed in 4.2s",
+            "tests are partially cooked: 2 failed, 18 passed",
+        ),
+        (
+            "find where tokenizer is used",
+            {"name": "search_code", "arguments": {"pattern": "tokenizer"}},
+            "src/tokenizer.py:12:def tokenizer(text)\napp/main.py:4:from tokenizer import tokenizer",
+            "tokenizer is defined in src/tokenizer.py and imported in app/main.py",
+        ),
+        (
+            "is the repo dirty",
+            {"name": "run_shell", "arguments": {"command": "git status --short"}},
+            "exit=0\n M README.md\n?? scratch.py",
+            "yeah, readme.md is modified and scratch.py is untracked",
+        ),
     ]
     for user, call_obj, output, final in roundtrips:
         call = json.dumps(call_obj, ensure_ascii=False)
