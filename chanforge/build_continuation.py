@@ -92,7 +92,12 @@ def main() -> None:
     for row in rows:
         source = row.get("source") or ""
         if source.startswith("synthetic_"):
-            selected.extend([row] * synthetic_repeat.get(source, 1))
+            repeat = synthetic_repeat.get(source, 1)
+            for repeat_index in range(repeat):
+                repeated = dict(row)
+                if repeat_index:
+                    repeated["id"] = f"{row.get('id', 'synthetic')}-repeat{repeat_index}"
+                selected.append(repeated)
     selected.extend(row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in priority_repos)
     selected.extend(sample([row for row in rows if row.get("source") == "mediawiki"], args.wiki, rng))
     meme_rows = [row for row in rows if row.get("source") == "knowyourmeme"]
