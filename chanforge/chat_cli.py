@@ -145,7 +145,7 @@ def main() -> None:
                     messages.extend(
                         [
                             {"role": "assistant", "content": answer},
-                            {"role": "user", "content": "tool output:\n" + output + "\n\nnow answer casually and use the result"},
+                            {"role": "user", "content": "tool output:\n" + output[:6000] + "\n\nnow answer casually and use the result"},
                         ]
                     )
                     answer = chat(args.model, messages)
