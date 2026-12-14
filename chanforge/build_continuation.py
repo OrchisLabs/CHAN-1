@@ -275,8 +275,8 @@ def main() -> None:
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") not in repos], args.other_code, rng))
     selected.extend(sample_relevant_archive([row for row in rows if row.get("source") == "4chan_archive_sft" and not low_value_community_row(row)], args.archive, rng))
     thread_rows = [row for row in rows if row.get("source") == "4chan_thread" and not low_value_community_row(row)]
-    direct_thread_rows = [row for row in thread_rows if (row.get("metadata") or {}).get("format") == "direct_reply"]
-    indirect_thread_rows = [row for row in thread_rows if (row.get("metadata") or {}).get("format") != "direct_reply"]
+    direct_thread_rows = [row for row in thread_rows if (row.get("metadata") or {}).get("format") in {"direct_reply", "op_reply"}]
+    indirect_thread_rows = [row for row in thread_rows if (row.get("metadata") or {}).get("format") not in {"direct_reply", "op_reply"}]
     direct_ratio = max(0.0, min(1.0, args.direct_thread_ratio))
     direct_thread_count = min(len(direct_thread_rows), int(args.thread * direct_ratio)) if direct_thread_rows else 0
     selected.extend(loosen_direct_prompt(row, rng) for row in sample_relevant_direct(direct_thread_rows, direct_thread_count, rng))
