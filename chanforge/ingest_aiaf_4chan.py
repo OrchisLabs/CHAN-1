@@ -18,6 +18,7 @@ BOARDS = [
 def stream_board(board: str, max_rows: int, max_row_chars: int, scan_limit: int, skip_rows: int) -> list[dict]:
     url = f"{BASE}/{board}-sft-multiturn.jsonl"
     rows = []
+    seen = set()
     scanned = 0
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=60) as response:
@@ -40,6 +41,10 @@ def stream_board(board: str, max_rows: int, max_row_chars: int, scan_limit: int,
             total_chars = sum(len(turn.get("content") or "") for turn in converted["messages"])
             if total_chars > max_row_chars:
                 continue
+            fingerprint = "\x1f".join(turn.get("content") or "" for turn in converted["messages"])
+            if fingerprint in seen:
+                continue
+            seen.add(fingerprint)
             converted["source"] = "4chan_archive_sft"
             converted["metadata"] = {"source_dataset": "AiAF/4chan-boards-sft-datasets", "board": board}
             rows.append(converted)
