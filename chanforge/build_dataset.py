@@ -118,8 +118,7 @@ def low_quality_post(text: str) -> bool:
 
 
 def strip_quote_prefix(text: str) -> str:
-    text = re.sub(r"^(?:>>\d+\s+)+", "", text).strip()
-    return re.sub(r"^\(OP\)\s+", "", text).strip()
+    return re.sub(r"^(?:(?:>>\d+|\(OP\))\s+)+", "", text).strip()
 
 
 def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dumps: bool) -> Iterable[dict]:
