@@ -205,12 +205,13 @@ def meme_examples(row: dict, max_chars: int) -> Iterable[dict]:
     title = row.get("title") or "this meme"
     if len(text) < 300 or unsafe_example(text) or likely_dox_dump(text):
         return
+    display_title = title.split("/")[-1].strip() or title
     user = random.choice(
         [
-            f"what is the {title} meme?",
-            f"explain {title} quick",
-            f"give me the rundown on {title}",
-            f"what does {title} mean?",
+            f"what is the {display_title} meme?",
+            f"explain {display_title} quick",
+            f"give me the rundown on {display_title}",
+            f"what does {display_title} mean?",
         ]
     )
     quick = "quick" in user or user.startswith(("what is", "what does"))
@@ -943,7 +944,7 @@ def main() -> None:
     wiki_rows = wiki_rows[: args.max_wiki_examples]
 
     meme_rows = []
-    meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl", "data/raw/knowyourmeme_oldest.jsonl"]
+    meme_paths = args.memes or ["data/raw/knowyourmeme.jsonl", "data/raw/knowyourmeme_views.jsonl", "data/raw/knowyourmeme_oldest.jsonl", "data/raw/knowyourmeme_classics.jsonl"]
     source_meme_rows = []
     seen_meme_urls = set()
     for meme_path in meme_paths:
