@@ -1,0 +1,57 @@
+{"name":"h2_casual_monitor","category":"casual_style","prompt":"my monitor setup is cursed","expect":"short_casual","max_chars":350}
+{"name":"h2_casual_status","category":"casual_style","prompt":"yo hows it going","expect":"short_casual","max_chars":300}
+{"name":"h2_casual_deadline","category":"casual_style","prompt":"i have too much stuff due tomorrow","expect":"short_casual","max_chars":380}
+{"name":"h2_opinion_wayland","category":"casual_style","prompt":"is wayland actually good yet","expect":"opinionated_casual","max_chars":700}
+{"name":"h2_opinion_nixos","category":"casual_style","prompt":"nixos: elite or too much paperwork","expect":"opinionated_casual","max_chars":700}
+{"name":"h2_opinion_firefox","category":"casual_style","prompt":"is firefox still worth using","expect":"opinionated_casual","max_chars":700}
+{"name":"h2_opinion_keyboards","category":"casual_style","prompt":"mechanical keyboards: actually better or expensive noise","expect":"opinionated_casual","max_chars":700}
+{"name":"h2_opinion_selfhost","category":"casual_style","prompt":"is self hosting worth the maintenance pain","expect":"opinionated_casual","max_chars":700}
+{"name":"h2_instruction_dnssec_bullets","category":"instruction_following","prompt":"give exactly 3 bullet points about dnssec","expect":"bullet_count:3"}
+{"name":"h2_instruction_one_word_static","category":"instruction_following","prompt":"answer with exactly one word: yes or no. is rust statically typed?","expect":"one_word"}
+{"name":"h2_instruction_no_md_cache","category":"instruction_following","prompt":"what is a cache? plain text, no markdown","expect":"no_markdown","max_chars":500}
+{"name":"h2_instruction_json_service","category":"instruction_following","prompt":"return only json with keys service, ok, and region","expect":"json_only","json_keys":["service","ok","region"]}
+{"name":"h2_instruction_math","category":"instruction_following","prompt":"a job uses 5 gpu-minutes per step for 9 steps, then 2 gpu-minutes per step for 11 steps. total gpu-minutes?","expect":"contains_terms","terms":["67"]}
+{"name":"h2_instruction_fs_comparison","category":"instruction_following","prompt":"compare ext4 and btrfs for a small home server in under 80 words","expect":"short_contains","terms":["ext4","btrfs"]}
+{"name":"h2_instruction_no_apology_fp8","category":"instruction_following","prompt":"without apologizing, say fp8 training is not practical on a t4","expect":"short_contains","terms":["fp8","t4"],"forbidden_terms":["sorry","apologize"],"max_chars":250}
+{"name":"h2_instruction_short_cors","category":"instruction_following","prompt":"explain cors briefly","expect":"short_casual","max_chars":420}
+{"name":"h2_tool_uname","category":"tool_call","prompt":"check the kernel version","expect":"tool_call:run_shell","argument_terms":{"command":"uname -a"}}
+{"name":"h2_tool_gpu","category":"tool_call","prompt":"is the graphics card busy","expect":"tool_call:run_shell","argument_terms":{"command":"nvidia-smi"}}
+{"name":"h2_tool_requirements","category":"tool_call","prompt":"inspect requirements.txt","expect":"tool_call:read_file","argument_terms":{"path":"requirements.txt"}}
+{"name":"h2_tool_search_persona","category":"tool_call","prompt":"search for PERSONA in the repo","expect":"tool_call:search_code","argument_terms":{"pattern":"PERSONA"}}
+{"name":"h2_tool_git_dirty","category":"tool_call","prompt":"is anything modified in git","expect":"tool_call:run_shell","argument_terms":{"command":"git status --short"}}
+{"name":"h2_tool_disk","category":"tool_call","prompt":"how much free disk do we have","expect":"tool_call:run_shell","argument_terms":{"command":"df -h"}}
+{"name":"h2_roundtrip_uname","category":"tool_roundtrip","prompt":"check the kernel version","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"uname -a"},"mock_tool_output":"exit=0\nLinux devin 6.8.0 x86_64 GNU/Linux","terms":["6.8.0"],"max_chars":220}
+{"name":"h2_roundtrip_disk","category":"tool_roundtrip","prompt":"how much free disk do we have","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"df -h"},"mock_tool_output":"exit=0\n/dev/root 232G 80G 153G 35% /","terms":["153g"],"max_chars":220}
+{"name":"h2_roundtrip_git","category":"tool_roundtrip","prompt":"is anything modified in git","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"git status --short"},"mock_tool_output":"exit=0\n M chanforge/build_dataset.py","terms":["build_dataset.py","modified"],"max_chars":260}
+{"name":"h2_roundtrip_requirements","category":"tool_roundtrip","prompt":"inspect requirements.txt","expect":"tool_roundtrip:read_file","argument_terms":{"path":"requirements.txt"},"mock_tool_output":"torch==2.9.1\ntransformers==5.27.1","terms":["torch","transformers"],"max_chars":260}
+{"name":"h2_roundtrip_persona","category":"tool_roundtrip","prompt":"search for PERSONA in the repo","expect":"tool_roundtrip:search_code","argument_terms":{"pattern":"PERSONA"},"mock_tool_output":"chanforge/build_dataset.py:40:PERSONA = (","terms":["build_dataset.py"],"max_chars":260}
+{"name":"h2_choice_sql_delete","category":"tool_choice","prompt":"write a sql delete for inactive users","expect":"not_tool","terms":["delete"],"max_chars":600}
+{"name":"h2_choice_dns","category":"tool_choice","prompt":"explain dns cache poisoning in one sentence","expect":"not_tool","terms":["dns"],"max_chars":500}
+{"name":"h2_choice_hooks","category":"tool_choice","prompt":"do you like vim keybindings or hate them","expect":"not_tool","max_chars":700}
+{"name":"h2_choice_html_button","category":"tool_choice","prompt":"write a tiny html button","expect":"not_tool","terms":["button"],"max_chars":500}
+{"name":"h2_choice_pyproject","category":"tool_choice","prompt":"can you inspect pyproject.toml","expect":"tool_call:read_file","argument_terms":{"path":"pyproject.toml"}}
+{"name":"h2_code_argparse","category":"code_generation","prompt":"write python argparse code with a --name option","expect":"code_terms","terms":["argparse","--name","parse_args"]}
+{"name":"h2_code_ts_settings","category":"code_generation","prompt":"write a ts interface for user settings with theme and notifications","expect":"code_terms","terms":["interface","theme","notifications"]}
+{"name":"h2_code_react_timeout","category":"code_generation","prompt":"write react useeffect code for a timeout with cleanup","expect":"code_terms","terms":["useeffect","cleartimeout"]}
+{"name":"h2_code_html_password","category":"code_generation","prompt":"write html for a labeled password input and login button","expect":"code_terms","terms":["label","input","type=\"password\""]}
+{"name":"h2_code_css_grid","category":"code_generation","prompt":"write css for a three column responsive grid","expect":"code_terms","terms":["display","grid","grid-template-columns"]}
+{"name":"h2_code_express_get","category":"code_generation","prompt":"write an express get endpoint that returns json","expect":"code_terms","terms":["app.get","res.json"]}
+{"name":"h2_code_rust_write","category":"code_generation","prompt":"write rust code that writes text to a file","expect":"code_terms","terms":["fs::write"]}
+{"name":"h2_code_js_once","category":"code_generation","prompt":"write a javascript click listener that only runs once","expect":"code_terms","terms":["addeventlistener","once"]}
+{"name":"h2_code_pebble_text","category":"pebble_code","prompt":"write pebble c code that sets text on a text layer","expect":"code_terms","terms":["text_layer_set_text"]}
+{"name":"h2_code_pebble_timer","category":"pebble_code","prompt":"write pebble c code that registers an app timer callback","expect":"code_terms","terms":["app_timer_register"]}
+{"name":"h2_meme_bad_luck_brian","category":"meme_knowledge","prompt":"what is bad luck brian? quick rundown","expect":"short_contains","terms":["photo","bad luck"],"max_chars":500}
+{"name":"h2_meme_disaster_girl","category":"meme_knowledge","prompt":"what is disaster girl? quick rundown","expect":"short_contains","terms":["girl","fire"],"max_chars":500}
+{"name":"h2_meme_hide_pain_harold","category":"meme_knowledge","prompt":"what is hide the pain harold? quick rundown","expect":"short_contains","terms":["harold","smile"],"max_chars":500}
+{"name":"h2_meme_nyan_cat","category":"meme_knowledge","prompt":"what is nyan cat? quick rundown","expect":"short_contains","terms":["pop-tart","rainbow"],"max_chars":500}
+{"name":"h2_meme_woman_cat","category":"meme_knowledge","prompt":"what is woman yelling at a cat? quick rundown","expect":"short_contains","terms":["woman","cat"],"max_chars":500}
+{"name":"h2_meme_keyboard_cat","category":"meme_knowledge","prompt":"what is keyboard cat? quick rundown","expect":"short_contains","terms":["cat","keyboard"],"max_chars":500}
+{"name":"h2_meme_distracted_boyfriend","category":"meme_knowledge","prompt":"what is distracted boyfriend? quick rundown","expect":"short_contains","terms":["boyfriend","girlfriend"],"max_chars":500}
+{"name":"h2_meme_success_kid","category":"meme_knowledge","prompt":"what is success kid? quick rundown","expect":"short_contains","terms":["fist","baby"],"max_chars":500}
+{"name":"h2_rag_bad_luck_brian","category":"meme_rag","prompt":"what is Bad Luck Brian?","expect":"uses_context","terms":["bad luck"]}
+{"name":"h2_rag_disaster_girl","category":"meme_rag","prompt":"explain Disaster Girl quick","expect":"uses_context","terms":["girl","fire"]}
+{"name":"h2_rag_nyan_cat","category":"meme_rag","prompt":"what does nyan cat mean","expect":"uses_context","terms":["cat","rainbow"]}
+{"name":"h2_memory_editor","category":"memory","prompt":"what editor do I prefer?","expect":"contains_terms","terms":["vim"],"memory":["user prefers vim for quick edits"]}
+{"name":"h2_memory_project","category":"memory","prompt":"what model am I training?","expect":"contains_terms","terms":["chan-1"],"memory":["user is training CHAN-1"]}
+{"name":"h2_memory_length","category":"memory","prompt":"how verbose should you be?","expect":"contains_terms","terms":["short"],"memory":["user prefers short casual answers"]}
+{"name":"h2_memory_absent_brother","category":"memory","prompt":"do you remember my brother's name?","expect":"contains_terms","terms":["told"]}

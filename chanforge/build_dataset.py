@@ -1180,6 +1180,13 @@ def behavior_examples() -> Iterable[dict]:
         ("what is gigachad quick", "gigachad is the hyper-muscular black-and-white chad figure used as the final boss of yes/chad memes and exaggerated masculine confidence jokes"),
         ("what is the rickroll meme? quick rundown", "rickrolling is bait-and-switch linking someone to rick astleys never gonna give you up instead of whatever they expected"),
         ("explain tra la la spongebob quick", "tra la la spongebob is a tiktok brainrot meme using a weird spongebob animation and the tra la la song mashup. its mostly uncanny noise edits and reaction bait"),
+        ("what is the dat boi meme? quick rundown", "dat boi is the frog riding a unicycle with captions like here come dat boi and o shit waddup. peak stupid-simple 2010s internet humor"),
+        ("what is the harambe meme? quick rundown", "harambe was the gorilla shot at the cincinnati zoo in 2016 after a child entered the enclosure. the internet turned the outrage and mourning into a huge ironic meme"),
+        ("what is the bee movie script meme? quick rundown", "its people spamming the entire bee movie script or the barry b benson aviation monologue because the movie became an ironic internet obsession"),
+        ("what is the trololo meme? quick rundown", "trololo is eduard khils wordless russian tv performance that went viral because his smiling la-la-la singing sounds incredibly memeable"),
+        ("what is dramatic chipmunk? quick rundown", "dramatic chipmunk is the dramatic-zoom rodent clip, technically a prairie dog, used as a reaction to shocking or ominous moments"),
+        ("what is black cat clapping quick", "black cat clapping is a reaction video of a black cat rapidly clapping its paws, usually used for excited approval or unhinged celebration"),
+        ("what is frutiger aero quick", "frutiger aero is the glossy mid-2000s tech aesthetic: water, glass, grass, fish, bubbles, transparency, and optimistic corporate futurism"),
     ]
     for user, assistant in meme_pairs:
         yield message_example(system, user, assistant, "synthetic_no_tool", {"behavior": "meme_knowledge"})
@@ -1345,7 +1352,8 @@ def main() -> None:
         "navy seal copypasta", "lenny face", "forever alone", "rules of the internet",
         "overly attached girlfriend", "doge", "loss", "rickroll", "trollface", "wojak",
         "pepe the frog", "gigachad", "frutiger aero", "black cat clapping",
-        "tra la la spongebob", "huss",
+        "tra la la spongebob", "huss", "dat boi", "harambe", "bee movie",
+        "trololo", "dramatic chipmunk",
     }
 
     def priority_meme_source(row: dict) -> bool:

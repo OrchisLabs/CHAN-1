@@ -75,7 +75,8 @@ def main() -> None:
         "navy seal copypasta", "lenny face", "forever alone", "rules of the internet",
         "overly attached girlfriend", "doge", "loss", "rickroll", "trollface", "wojak",
         "pepe the frog", "gigachad", "frutiger aero", "black cat clapping",
-        "tra la la spongebob", "huss",
+        "tra la la spongebob", "huss", "dat boi", "harambe", "bee movie",
+        "trololo", "dramatic chipmunk",
     }
 
     def priority_meme(row: dict) -> bool:
@@ -85,14 +86,23 @@ def main() -> None:
     selected = []
     synthetic_repeat = {
         "synthetic_no_tool": 2,
-        "synthetic_code_answer": 2,
-        "synthetic_memory": 2,
+        "synthetic_code_answer": 3,
+        "synthetic_memory": 3,
+        "synthetic_tool_call": 3,
         "synthetic_tool_roundtrip": 3,
+    }
+    behavior_repeat = {
+        "meme_knowledge": 5,
+        "no_memory_available": 4,
+        "ignore_unrelated_memory": 4,
+        "use_memory": 3,
+        "direct_code": 3,
     }
     for row in rows:
         source = row.get("source") or ""
         if source.startswith("synthetic_"):
-            repeat = synthetic_repeat.get(source, 1)
+            behavior = (row.get("metadata") or {}).get("behavior")
+            repeat = behavior_repeat.get(behavior, synthetic_repeat.get(source, 1))
             for repeat_index in range(repeat):
                 repeated = dict(row)
                 if repeat_index:

@@ -108,7 +108,7 @@ BENCH_COMPARE=data/processed/benchmark_results_chan1-v5s.jsonl \
   > data/processed/finish_v6s.log 2>&1
 
 {
-for SUITE in hard holdout; do
+for SUITE in hard holdout holdout2; do
   PROMPTS="configs/benchmark_prompts_${SUITE}.jsonl"
   "$PYTHON" -m chanforge.eval_ollama \
     --model chan1-v6s \
