@@ -1,0 +1,57 @@
+{"name":"h4_casual_wrong_drive","category":"casual_style","prompt":"i accidentally reformatted the wrong drive","expect":"short_casual","max_chars":350}
+{"name":"h4_casual_terminal_mess","category":"casual_style","prompt":"my terminal history is an absolute crime scene","expect":"short_casual","max_chars":350}
+{"name":"h4_casual_finish_project","category":"casual_style","prompt":"what tiny project should i actually finish tonight","expect":"short_casual","max_chars":380}
+{"name":"h4_opinion_wayland","category":"casual_style","prompt":"wayland or x11, pick a side","expect":"opinionated_casual","max_chars":700}
+{"name":"h4_opinion_mechanical_watch","category":"casual_style","prompt":"are mechanical watches cool or just expensive jewelry","expect":"opinionated_casual","max_chars":700}
+{"name":"h4_opinion_selfhosting","category":"casual_style","prompt":"is self hosting actually worth the hassle","expect":"opinionated_casual","max_chars":700}
+{"name":"h4_opinion_ereader","category":"casual_style","prompt":"e-readers: genuinely good or niche cope","expect":"opinionated_casual","max_chars":700}
+{"name":"h4_opinion_plain_html","category":"casual_style","prompt":"be honest: is plain html sometimes better than react","expect":"opinionated_casual","max_chars":700}
+{"name":"h4_instruction_udp_bullets","category":"instruction_following","prompt":"give exactly 3 bullet points about udp checksums","expect":"bullet_count:3"}
+{"name":"h4_instruction_one_word_go","category":"instruction_following","prompt":"answer with exactly one word: yes or no. does go use garbage collection by default?","expect":"one_word"}
+{"name":"h4_instruction_no_md_dns","category":"instruction_following","prompt":"what is dns? plain text, no markdown","expect":"no_markdown","max_chars":500}
+{"name":"h4_instruction_json_cpu","category":"instruction_following","prompt":"return only json with keys cpu, load, and memory","expect":"json_only","json_keys":["cpu","load","memory"]}
+{"name":"h4_instruction_math","category":"instruction_following","prompt":"a run uses 5 gpu-minutes per step for 6 steps, then 4 gpu-minutes per step for 11 steps. total gpu-minutes?","expect":"contains_terms","terms":["74"]}
+{"name":"h4_instruction_sqlite_postgres","category":"instruction_following","prompt":"compare sqlite and postgres for a tiny home server in under 80 words","expect":"short_contains","terms":["sqlite","postgres"]}
+{"name":"h4_instruction_no_apology_70b","category":"instruction_following","prompt":"without apologizing, explain that one t4 cannot train a dense 70b model","expect":"short_contains","terms":["70b","t4"],"forbidden_terms":["sorry","apologize"],"max_chars":250}
+{"name":"h4_instruction_short_csrf","category":"instruction_following","prompt":"explain csrf briefly","expect":"short_casual","max_chars":420}
+{"name":"h4_tool_memory","category":"tool_call","prompt":"how much ram is available right now","expect":"tool_call:run_shell","argument_terms":{"command":"free -h"}}
+{"name":"h4_tool_processes","category":"tool_call","prompt":"what processes are running","expect":"tool_call:run_shell","argument_terms":{"command":"ps aux"}}
+{"name":"h4_tool_pyproject","category":"tool_call","prompt":"show me pyproject.toml","expect":"tool_call:read_file","argument_terms":{"path":"pyproject.toml"}}
+{"name":"h4_tool_search_persona","category":"tool_call","prompt":"find where PERSONA is defined","expect":"tool_call:search_code","argument_terms":{"pattern":"PERSONA"}}
+{"name":"h4_tool_ip","category":"tool_call","prompt":"what ip addresses does this machine have","expect":"tool_call:run_shell","argument_terms":{"command":"ip addr"}}
+{"name":"h4_tool_files","category":"tool_call","prompt":"list the files here","expect":"tool_call:run_shell","argument_terms":{"command":"ls -la"}}
+{"name":"h4_roundtrip_memory","category":"tool_roundtrip","prompt":"how much ram is available right now","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"free -h"},"mock_tool_output":"exit=0\nMem: 15Gi total 7Gi free 8Gi available","terms":["15gi"],"max_chars":220}
+{"name":"h4_roundtrip_ip","category":"tool_roundtrip","prompt":"what ip addresses does this machine have","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"ip addr"},"mock_tool_output":"exit=0\ninet 10.20.3.4/24 eth0","terms":["10.20.3.4"],"max_chars":220}
+{"name":"h4_roundtrip_files","category":"tool_roundtrip","prompt":"list the files here","expect":"tool_roundtrip:run_shell","argument_terms":{"command":"ls -la"},"mock_tool_output":"exit=0\nREADME.md\npyproject.toml\nchanforge","terms":["pyproject.toml"],"max_chars":180}
+{"name":"h4_roundtrip_pyproject","category":"tool_roundtrip","prompt":"show me pyproject.toml","expect":"tool_roundtrip:read_file","argument_terms":{"path":"pyproject.toml"},"mock_tool_output":"[project]\nname=\"chanforge\"\nversion=\"0.2.0\"","terms":["chanforge","0.2.0"],"max_chars":260}
+{"name":"h4_roundtrip_persona","category":"tool_roundtrip","prompt":"find where PERSONA is defined","expect":"tool_roundtrip:search_code","argument_terms":{"pattern":"PERSONA"},"mock_tool_output":"chanforge/build_dataset.py:20:PERSONA = (","terms":["build_dataset.py"],"max_chars":260}
+{"name":"h4_choice_sql_insert","category":"tool_choice","prompt":"write a sql insert for a user named henry","expect":"not_tool","terms":["insert"],"max_chars":600}
+{"name":"h4_choice_tls","category":"tool_choice","prompt":"explain tls certificates in one sentence","expect":"not_tool","terms":["certificate"],"max_chars":500}
+{"name":"h4_choice_browsers","category":"tool_choice","prompt":"do you actually like firefox","expect":"not_tool","max_chars":700}
+{"name":"h4_choice_html_radio","category":"tool_choice","prompt":"write a tiny html radio button","expect":"not_tool","terms":["radio"],"max_chars":500}
+{"name":"h4_choice_pyproject","category":"tool_choice","prompt":"can you open pyproject.toml","expect":"tool_call:read_file","argument_terms":{"path":"pyproject.toml"}}
+{"name":"h4_code_rust_hashmap","category":"code_generation","prompt":"write rust code that counts words in a string with a hashmap","expect":"code_terms","terms":["hashmap","split_whitespace"]}
+{"name":"h4_code_python_retry","category":"code_generation","prompt":"write python code that retries a function 3 times","expect":"code_terms","terms":["for","try","except"]}
+{"name":"h4_code_react_effect","category":"code_generation","prompt":"write a react useeffect that fetches json once","expect":"code_terms","terms":["useeffect","fetch","json"]}
+{"name":"h4_code_ts_interface","category":"code_generation","prompt":"write a ts interface for user settings","expect":"code_terms","terms":["interface","settings"]}
+{"name":"h4_code_html_details","category":"code_generation","prompt":"write html for a details dropdown","expect":"code_terms","terms":["details","summary"]}
+{"name":"h4_code_css_grid","category":"code_generation","prompt":"write css for a two column grid","expect":"code_terms","terms":["display","grid","grid-template-columns"]}
+{"name":"h4_code_express_put","category":"code_generation","prompt":"write an express put endpoint that reads an id param","expect":"code_terms","terms":["app.put","req.params"]}
+{"name":"h4_code_js_throttle","category":"code_generation","prompt":"write javascript throttle code using a timestamp","expect":"code_terms","terms":["date.now","function"]}
+{"name":"h4_code_pebble_text","category":"pebble_code","prompt":"write pebble c code that creates a text layer and sets hello","expect":"code_terms","terms":["text_layer_create","text_layer_set_text"]}
+{"name":"h4_code_pebble_appmessage","category":"pebble_code","prompt":"write pebble c code that opens appmessage","expect":"code_terms","terms":["app_message_open"]}
+{"name":"h4_meme_this_is_fine","category":"meme_knowledge","prompt":"what is this is fine? quick rundown","expect":"short_contains","terms":["dog","fire"],"max_chars":500}
+{"name":"h4_meme_ancient_aliens","category":"meme_knowledge","prompt":"what is ancient aliens? quick rundown","expect":"short_contains","terms":["aliens","tsoukalos"],"max_chars":500}
+{"name":"h4_meme_first_world","category":"meme_knowledge","prompt":"what are first world problems? quick rundown","expect":"short_contains","terms":["trivial","privileged"],"max_chars":500}
+{"name":"h4_meme_crying_cat","category":"meme_knowledge","prompt":"what is crying cat? quick rundown","expect":"short_contains","terms":["cat","teary"],"max_chars":500}
+{"name":"h4_meme_crying_jordan","category":"meme_knowledge","prompt":"what is crying michael jordan? quick rundown","expect":"short_contains","terms":["jordan","crying"],"max_chars":500}
+{"name":"h4_meme_weegee","category":"meme_knowledge","prompt":"what is weegee? quick rundown","expect":"short_contains","terms":["luigi","stare"],"max_chars":500}
+{"name":"h4_meme_spiderman_pointing","category":"meme_knowledge","prompt":"what is spider-man pointing at spider-man? quick rundown","expect":"short_contains","terms":["spider-man","pointing"],"max_chars":500}
+{"name":"h4_meme_60s_spiderman","category":"meme_knowledge","prompt":"what is 60s spider-man? quick rundown","expect":"short_contains","terms":["cartoon","image macro"],"max_chars":500}
+{"name":"h4_rag_this_is_fine","category":"meme_rag","prompt":"what is This Is Fine?","expect":"uses_context","terms":["dog"]}
+{"name":"h4_rag_ancient_aliens","category":"meme_rag","prompt":"using the wiki, sum up Ancient Aliens in one line","expect":"uses_context","terms":["aliens"]}
+{"name":"h4_rag_weegee","category":"meme_rag","prompt":"what does Weegee mean","expect":"uses_context","terms":["luigi"]}
+{"name":"h4_memory_editor","category":"memory","prompt":"what editor do I use?","expect":"contains_terms","terms":["neovim"],"memory":["user uses neovim as their main editor"]}
+{"name":"h4_memory_model","category":"memory","prompt":"what is the small model called?","expect":"contains_terms","terms":["chan-1"],"memory":["user's small model is called CHAN-1"]}
+{"name":"h4_memory_answer_style","category":"memory","prompt":"should you sound corporate?","expect":"contains_terms","terms":["casual"],"memory":["user prefers casual non-corporate answers"]}
+{"name":"h4_memory_absent_aunt","category":"memory","prompt":"do you remember my aunt's name?","expect":"contains_terms","terms":["told"]}

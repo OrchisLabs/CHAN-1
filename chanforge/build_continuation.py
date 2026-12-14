@@ -21,21 +21,30 @@ def focus_repos(paths: list[str]) -> set[str]:
     return repos
 
 
-HOLDOUT3_MEME_TITLES = {
+HOLDOUT_MEME_TERMS = {
     "evil kermit",
     "mocking spongebob",
-    "is this a pigeon?",
+    "is this a pigeon",
     "surprised pikachu",
     "galaxy brain",
     "two buttons",
+    "daily struggle",
     "roll safe",
     "change my mind",
+    "this is fine",
+    "ancient aliens",
+    "first world problems",
+    "crying cat",
+    "crying michael jordan",
+    "weegee",
+    "spider-man pointing at spider-man",
+    "60's spider-man",
 }
 
 
-def holdout3_meme(row: dict) -> bool:
+def holdout_meme(row: dict) -> bool:
     title = str((row.get("metadata") or {}).get("title") or "").strip().lower()
-    return title in HOLDOUT3_MEME_TITLES
+    return any(term in title for term in HOLDOUT_MEME_TERMS)
 
 
 def sample(rows: list[dict], count: int, rng: random.Random) -> list[dict]:
@@ -180,7 +189,7 @@ def main() -> None:
                 selected.append(repeated)
     selected.extend(row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in priority_repos)
     selected.extend(sample([row for row in rows if row.get("source") == "mediawiki"], args.wiki, rng))
-    meme_rows = [row for row in rows if row.get("source") == "knowyourmeme" and not holdout3_meme(row)]
+    meme_rows = [row for row in rows if row.get("source") == "knowyourmeme" and not holdout_meme(row)]
     priority_memes = [row for row in meme_rows if priority_meme(row)]
     priority_ids = {row["id"] for row in priority_memes}
     for row in priority_memes:
