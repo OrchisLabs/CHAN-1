@@ -49,10 +49,12 @@ def build_index(paths: list[str], db_path: str, chunk_chars: int = 2400) -> int:
                 if target and (target.lower(), source) in content_titles:
                     db.execute("INSERT INTO redirects(alias, alias_norm, target, source) VALUES (?, ?, ?, ?)", (title, norm_title(title), target, source))
                 continue
-            if len(text) < 100 or severe_abuse(text):
+            if len(text) < 100:
                 continue
             for index in range(0, min(len(text), chunk_chars * 4), chunk_chars):
                 chunk = text[index : index + chunk_chars]
+                if len(chunk) < 100 or severe_abuse(chunk):
+                    continue
                 db.execute("INSERT INTO pages(title, text, source) VALUES (?, ?, ?)", (title, chunk, source))
                 count += 1
     db.commit()
