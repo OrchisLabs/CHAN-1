@@ -98,6 +98,9 @@ def message_example(system: str, user: str, assistant: str, source: str, metadat
 
 
 def low_quality_post(text: str) -> bool:
+    lowered = text.lower()
+    if "your fortune:" in lowered or lowered.startswith("this board is for the discussion"):
+        return True
     words = text.split()
     alpha = sum(ch.isalpha() for ch in text)
     visible = sum(not ch.isspace() for ch in text)
@@ -1335,6 +1338,8 @@ def main() -> None:
             normalized_messages = []
             for message in messages:
                 content = str(message.get("content", ""))
+                if row.get("source") == "4chan_archive_sft" and message.get("role") in {"user", "assistant"}:
+                    content = strip_quote_prefix(content)
                 if message.get("role") == "user" and content.startswith("tool output:"):
                     content = re.sub(
                         r"^tool output:\s*(.*?)\s+now answer using the result\s*$",
@@ -1343,6 +1348,9 @@ def main() -> None:
                         flags=re.S,
                     )
                 normalized_messages.append({**message, "content": content})
+            normalized_messages = [message for message in normalized_messages if message.get("role") == "system" or str(message.get("content", "")).strip()]
+            if len(normalized_messages) < 2 or normalized_messages[-1].get("role") != "assistant":
+                continue
             row["messages"] = normalized_messages
             if row.get("source") == "glaive_function_calling" and sum(1 for message in normalized_messages if message.get("role") == "assistant") > 1:
                 for index, message in enumerate(normalized_messages):
