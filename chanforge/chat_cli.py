@@ -88,7 +88,7 @@ def main() -> None:
     memory = load_memory(memory_path)
     history: list[dict] = []
     rag_db = args.rag_db if Path(args.rag_db).exists() and not args.no_rag else None
-    print("qwen-chan cli — /remember <fact>, /memory, /exit")
+    print("CHAN-1 cli — /remember <fact>, /memory, /exit")
     while True:
         try:
             user = input("you> ").strip()
