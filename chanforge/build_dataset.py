@@ -881,6 +881,7 @@ def main() -> None:
         "data/raw/github_code_nubbybubby.jsonl",
         "data/raw/github_code_henry.jsonl",
         "data/raw/github_code_henry_large.jsonl",
+        "data/raw/github_code_henry_selective.jsonl",
         "data/raw/github_code_users.jsonl",
         "data/raw/github_code_pebble_all.jsonl",
         "data/raw/github_code_pebble_all_xl.jsonl",
