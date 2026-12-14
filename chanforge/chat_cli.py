@@ -215,7 +215,8 @@ def main() -> None:
 
         rag_hits = search(rag_db, user, 2) if rag_db and should_retrieve(user) else []
         system = build_system(memory, rag_hits)
-        context = history[-4:] if use_conversation_history(user) else []
+        answering_question = bool(history and history[-1].get("role") == "assistant" and str(history[-1].get("content", "")).rstrip().endswith("?"))
+        context = history[-4:] if use_conversation_history(user) or answering_question else []
         messages = [{"role": "system", "content": system}] + context + [{"role": "user", "content": user}]
         try:
             answer = chat(args.model, messages)

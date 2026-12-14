@@ -59,7 +59,8 @@ def main() -> None:
         use_rag = bool(re.search(r"\b(what is|what does|who is|tell me about|meme|wiki|explain|origin|lore)\b", lowered))
         rag_hits = search(args.rag_db, turn, 2) if use_rag and Path(args.rag_db).exists() else []
         system = build_system([], rag_hits)
-        context = history[-4:] if use_conversation_history(turn) else []
+        answering_question = bool(history and history[-1].get("role") == "assistant" and str(history[-1].get("content", "")).rstrip().endswith("?"))
+        context = history[-4:] if use_conversation_history(turn) or answering_question else []
         answer = chat(args.model, [{"role": "system", "content": system}] + context + [{"role": "user", "content": turn}])
         answer = answer.strip()
         if any(norm(answer) == norm(old) or (len(answer) > 30 and similarity(answer, old) > 0.82) for old in answers[-3:]):
