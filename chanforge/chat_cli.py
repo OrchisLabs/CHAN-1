@@ -25,8 +25,8 @@ def save_memory(path: Path, memory: list[str]) -> None:
     path.write_text(json.dumps(memory[-100:], indent=2), encoding="utf-8")
 
 
-def chat(model: str, messages: list[dict]) -> str:
-    payload = json.dumps({"model": model, "messages": messages, "stream": False}).encode()
+def chat(model: str, messages: list[dict], temperature: float = 0.65) -> str:
+    payload = json.dumps({"model": model, "messages": messages, "stream": False, "options": {"temperature": temperature}}).encode()
     req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=payload, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=300) as response:
         data = json.loads(response.read().decode())

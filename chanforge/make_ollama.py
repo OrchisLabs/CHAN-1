@@ -18,7 +18,7 @@ def main() -> None:
     model_dir = Path(args.model_dir).resolve()
     content = f'''FROM {model_dir}
 SYSTEM """{PERSONA}"""
-PARAMETER temperature 0.8
+PARAMETER temperature 0.65
 PARAMETER top_p 0.9
 PARAMETER repeat_penalty 1.08
 PARAMETER num_ctx 4096
