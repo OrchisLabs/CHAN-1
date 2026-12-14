@@ -219,7 +219,7 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
     title = row.get("title") or "this page"
     if len(text) < 80 or unsafe_example(text):
         return
-    chunks = [clamp_text(text[i : i + max_chars], max_chars) for i in range(0, min(len(text), max_chars * 3), max_chars)]
+    chunks = [clamp_text(text[i : i + max_chars], max_chars) for i in range(0, min(len(text), max_chars * 8), max_chars)]
     tool_json = json.dumps(TOOLS, indent=2)
     for n, chunk in enumerate(chunks[:1]):
         user = random.choice(
