@@ -35,6 +35,7 @@ def build_index(paths: list[str], db_path: str, chunk_chars: int = 2400) -> int:
     db.execute("DROP TABLE IF EXISTS redirects")
     db.executescript(SCHEMA)
     count = 0
+    seen_chunks = set()
     for path in paths:
         if not Path(path).exists():
             continue
@@ -55,6 +56,10 @@ def build_index(paths: list[str], db_path: str, chunk_chars: int = 2400) -> int:
                 chunk = text[index : index + chunk_chars]
                 if len(chunk) < 100 or severe_abuse(chunk):
                     continue
+                chunk_key = (source, " ".join(chunk.split()).lower())
+                if chunk_key in seen_chunks:
+                    continue
+                seen_chunks.add(chunk_key)
                 db.execute("INSERT INTO pages(title, text, source) VALUES (?, ?, ?)", (title, chunk, source))
                 count += 1
     db.commit()
