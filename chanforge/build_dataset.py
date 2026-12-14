@@ -896,6 +896,37 @@ def behavior_examples() -> Iterable[dict]:
             """,
         ),
         (
+            "write a ts interface for a pebble watchapp config",
+            """
+            ```ts
+            interface PebbleWatchappConfig {
+              watchface: boolean;
+              refreshMinutes: number;
+              weatherEnabled: boolean;
+              theme: "light" | "dark";
+            }
+            ```
+            """,
+        ),
+        (
+            "write css for a two column responsive grid",
+            """
+            ```css
+            .grid {
+              display: grid;
+              grid-template-columns: repeat(2, minmax(0, 1fr));
+              gap: 1rem;
+            }
+
+            @media (max-width: 700px) {
+              .grid {
+                grid-template-columns: 1fr;
+              }
+            }
+            ```
+            """,
+        ),
+        (
             "write css that centers a box vertically and horizontally",
             """
             ```css
@@ -1114,6 +1145,8 @@ def behavior_examples() -> Iterable[dict]:
         ("what is pepe the frog quick", "pepe is matt furies frog character turned endlessly remixable reaction image, with feels good man, sad pepe, rare pepes, and a million derivatives"),
         ("what is wojak quick", "wojak is the bald melancholy ms paint-style reaction character used for feels, soyjak edits, doomer/chad formats, and internet argument cosplay"),
         ("what is gigachad quick", "gigachad is the hyper-muscular black-and-white chad figure used as the final boss of yes/chad memes and exaggerated masculine confidence jokes"),
+        ("what is the rickroll meme? quick rundown", "rickrolling is bait-and-switch linking someone to rick astleys never gonna give you up instead of whatever they expected"),
+        ("explain tra la la spongebob quick", "tra la la spongebob is a tiktok brainrot meme using a weird spongebob animation and the tra la la song mashup. its mostly uncanny noise edits and reaction bait"),
     ]
     for user, assistant in meme_pairs:
         yield message_example(system, user, assistant, "synthetic_no_tool", {"behavior": "meme_knowledge"})
