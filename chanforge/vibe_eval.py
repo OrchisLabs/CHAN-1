@@ -30,6 +30,15 @@ TURNS = [
 
 CORPORATE_RE = re.compile(r"\b(as an ai|how can i (?:help|assist)|i'd be happy to|certainly!|sure!|let me know if|feel free to ask)\b", re.I)
 GENERIC_RE = re.compile(r"\b(what do you want to talk about|what can i do for you|how are you feeling|are you okay)\b", re.I)
+CANNED_RESPONSES = {
+    "yo",
+    "lol fair, what broke?",
+    "that bad huh?",
+    "rip. paste the first error, not the 900-line npm waterfall",
+    "firefox. chrome is a google telemetry terminal",
+    "unfortunately",
+    "good language, annoying compiler cult. worth it for cli/tools, overkill for tiny scripts",
+}
 
 
 def norm(text: str) -> str:
@@ -53,6 +62,7 @@ def main() -> None:
     corporate = 0
     generic = 0
     wiki_leaks = 0
+    canned = 0
     answers: list[str] = []
     for turn in TURNS:
         lowered = turn.lower()
@@ -69,6 +79,8 @@ def main() -> None:
         generic += int(bool(GENERIC_RE.search(answer)))
         if not use_rag and re.search(r"\b(cobson|soyjak|jakparty|swinny|gemmy)\b", answer, re.I) and lowered not in ("troon",):
             wiki_leaks += 1
+        if norm(answer) in CANNED_RESPONSES:
+            canned += 1
         answers.append(answer)
         transcript.append({"user": turn, "assistant": answer, "rag": bool(rag_hits)})
         history.extend([{"role": "user", "content": turn}, {"role": "assistant", "content": answer}])
@@ -82,6 +94,7 @@ def main() -> None:
         "corporate_phrases": corporate,
         "generic_questions": generic,
         "unexpected_wiki_leaks": wiki_leaks,
+        "canned_style_example_answers": canned,
         "avg_answer_chars": round(avg_len, 1),
     }
     output = {"metrics": metrics, "transcript": transcript}
