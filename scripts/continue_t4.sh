@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [ -z "${PYTHON:-}" ]; then
+  if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; else PYTHON=python3; fi
+fi
 
-python3 -m chanforge.train_qlora \
+"$PYTHON" -m chanforge.train_qlora \
   --model "${BASE_MODEL:-Qwen/Qwen3-4B-Instruct-2507}" \
   --train "${TRAIN:-data/processed/continuation_train.jsonl}" \
   --validation "${VALIDATION:-data/processed/continuation_validation.jsonl}" \
