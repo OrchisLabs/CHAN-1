@@ -33,6 +33,35 @@ def chat(model: str, messages: list[dict]) -> str:
     return (data.get("message") or {}).get("content", "")
 
 
+def infer_memory(user: str) -> str | None:
+    text = user.strip()
+    patterns = [
+        r"^remember(?: that)?[:,]?\s+(.+)$",
+        r"^my name is\s+(.+)$",
+        r"^i\s+(?:really\s+)?(?:like|love)\s+(.+)$",
+        r"^i\s+(?:really\s+)?hate\s+(.+)$",
+        r"^i prefer\s+(.+)$",
+        r"^i(?:'m| am)\s+(?:currently\s+)?working on\s+(.+)$",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text, re.I)
+        if match:
+            value = match.group(1).strip().rstrip(".!")
+            if 3 <= len(value) <= 180:
+                if pattern.startswith("^my name"):
+                    return "user's name is " + value
+                if "(?:really\\s+)?(?:like|love)" in pattern:
+                    return "user likes " + value
+                if "hate" in pattern:
+                    return "user dislikes " + value
+                if "prefer" in pattern:
+                    return "user prefers " + value
+                if "working on" in pattern:
+                    return "user is working on " + value
+                return value
+    return None
+
+
 def should_retrieve(user: str) -> bool:
     lowered = user.lower()
     if re.search(r"\b(write|code|debug|fix|compile|implement|function|script|typescript|tsx|javascript|html|css|rust|swift|pebble c)\b", lowered):
@@ -85,6 +114,11 @@ def main() -> None:
         if user == "/memory":
             print("\n".join(f"- {x}" for x in memory) or "no memories")
             continue
+
+        inferred = infer_memory(user)
+        if inferred and inferred not in memory:
+            memory.append(inferred)
+            save_memory(memory_path, memory)
 
         rag_hits = search(rag_db, user, 2) if rag_db and should_retrieve(user) else []
         system = build_system(memory, rag_hits)
