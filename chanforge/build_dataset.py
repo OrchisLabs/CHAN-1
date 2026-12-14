@@ -375,6 +375,8 @@ def behavior_examples() -> Iterable[dict]:
     ]
     for user, assistant in casual_pairs:
         yield message_example(system, user, assistant, "synthetic_no_tool", {"behavior": "no_tool_casual"})
+        if len(assistant) < 350 and any(word in user for word in ["explain", "opinion", "why", "what is", "vs", "or"]):
+            yield message_example(system, user + ", keep it concise", assistant, "synthetic_no_tool", {"behavior": "no_tool_concise"})
 
     code_pairs = [
         (
