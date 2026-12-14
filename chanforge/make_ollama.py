@@ -21,6 +21,8 @@ SYSTEM """{PERSONA}"""
 PARAMETER temperature 0.8
 PARAMETER top_p 0.9
 PARAMETER repeat_penalty 1.08
+PARAMETER num_ctx 4096
+PARAMETER num_predict 900
 '''
     Path(args.out).write_text(content, encoding="utf-8")
     print(f"wrote {args.out}")
