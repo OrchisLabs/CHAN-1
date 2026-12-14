@@ -119,6 +119,18 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
     if len(posts) < 2:
         return
     made = 0
+    op = posts[0]
+    op_text = clamp_text(op.get("text", "").strip(), 900)
+    if len(op_text) >= 24 and not low_quality_post(op_text):
+        for reply in posts[1:]:
+            target = reply.get("text", "").strip()
+            if reply.get("reply_to") not in {op.get("id"), None} or len(target) > max_chars or low_quality_post(target):
+                continue
+            combined = op_text + "\n" + target
+            if not unsafe_example(combined) and not (skip_dox_dumps and likely_dox_dump(combined)):
+                yield message_example(PERSONA, op_text, clamp_text(target, max_chars), "4chan_thread", {"board": row.get("board"), "thread": row.get("thread_id"), "format": "op_reply"})
+                made += 1
+                break
     for index in range(1, len(posts)):
         target = posts[index].get("text", "").strip()
         if len(target) > max_chars or low_quality_post(target):
