@@ -88,10 +88,13 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
     prefer_wiki = "wiki" in query.lower() or "soyjak" in query.lower()
 
     if wanted_norm:
-        try:
-            redirect = db.execute("SELECT target, source FROM redirects WHERE alias_norm = ? LIMIT 1", (wanted_norm,)).fetchone()
-        except sqlite3.Error:
-            redirect = None
+        has_exact_content = any(normalized(entry["title"]) == wanted_norm for entry in entries)
+        redirect = None
+        if not has_exact_content:
+            try:
+                redirect = db.execute("SELECT target, source FROM redirects WHERE alias_norm = ? LIMIT 1", (wanted_norm,)).fetchone()
+            except sqlite3.Error:
+                redirect = None
         if redirect:
             target, source = redirect
             rows = db.execute(
