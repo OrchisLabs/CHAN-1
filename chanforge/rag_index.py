@@ -100,7 +100,7 @@ def search(db_path: str, query: str, limit: int = 4) -> list[dict]:
         redirect = None
         if not has_exact_content:
             try:
-                redirect = db.execute("SELECT target, source FROM redirects WHERE alias_norm = ? LIMIT 1", (wanted_norm,)).fetchone()
+                redirect = db.execute("SELECT target, source FROM redirects WHERE alias_norm = ? ORDER BY LENGTH(alias) ASC, LOWER(alias) != LOWER(?) ASC, alias ASC LIMIT 1", (wanted_norm, wanted_norm)).fetchone()
             except sqlite3.Error:
                 redirect = None
         if redirect:
