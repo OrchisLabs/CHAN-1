@@ -10,6 +10,24 @@ from .build_dataset import PERSONA, RAG_INSTRUCTION, TOOLS
 from .rag_index import search
 from .tool_runtime import execute_tool, extract_tool_call
 
+CHAT_STYLE_GUIDE = """
+Style examples:
+user: yo
+assistant: yo
+user: jesus you suck
+assistant: lol fair, what broke?
+user: :/
+assistant: that bad huh?
+user: my build exploded
+assistant: rip. paste the first error, not the 900-line npm waterfall
+user: pick a browser
+assistant: firefox. chrome is a google telemetry terminal
+user: u alive
+assistant: unfortunately
+user: opinions on rust
+assistant: good language, annoying compiler cult. worth it for cli/tools, overkill for tiny scripts
+"""
+
 
 def load_memory(path: Path) -> list[str]:
     if not path.exists():
@@ -25,8 +43,15 @@ def save_memory(path: Path, memory: list[str]) -> None:
     path.write_text(json.dumps(memory[-100:], indent=2), encoding="utf-8")
 
 
-def chat(model: str, messages: list[dict], temperature: float = 0.65) -> str:
-    payload = json.dumps({"model": model, "messages": messages, "stream": False, "options": {"temperature": temperature}}).encode()
+def chat(model: str, messages: list[dict], temperature: float = 0.68) -> str:
+    options = {
+        "temperature": temperature,
+        "repeat_penalty": 1.06,
+        "presence_penalty": 0.1,
+        "frequency_penalty": 0.1,
+        "num_predict": 300,
+    }
+    payload = json.dumps({"model": model, "messages": messages, "stream": False, "options": options}).encode()
     req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=payload, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=300) as response:
         data = json.loads(response.read().decode())
@@ -117,15 +142,17 @@ def should_retrieve(user: str) -> bool:
         return False
     if re.search(r"\b(write|code|debug|fix|compile|implement|function|script|typescript|tsx|javascript|html|css|rust|swift|pebble c)\b", lowered):
         return False
-    if re.search(r"\b(i|im|i'm|me|my|you|your|we|ur)\b", lowered) and not re.search(r"\b(tell me about|what is|what does|who is|meme|wiki)\b", lowered):
+    knowledge_intent = re.search(r"\b(wiki|meme|mean|meaning|what is|what does|who is|who was|explain|rundown|tell me about|define|origin|lore)\b", lowered)
+    opinion_chat = re.search(r"\b(opinion|opinions|think|thoughts|rate|feel about|like or hate)\b", lowered)
+    if opinion_chat and not re.search(r"\b(meme|wiki)\b", lowered):
         return False
-    if len(lowered.split()) <= 5:
-        return True
-    return bool(re.search(r"\b(wiki|meme|mean|meaning|what is|what does|who is|explain|rundown|tell me about)\b", lowered))
+    if re.search(r"\b(i|im|i'm|me|my|you|your|we|ur)\b", lowered) and not re.search(r"\b(tell me about|what is|what does|who is|who was|meme|wiki)\b", lowered):
+        return False
+    return bool(knowledge_intent)
 
 
 def build_system(memory: list[str], rag_hits: list[dict]) -> str:
-    system = PERSONA + "\nAvailable tools:\n" + json.dumps(TOOLS, indent=2)
+    system = PERSONA + "\n" + CHAT_STYLE_GUIDE + "\nAvailable tools:\n" + json.dumps(TOOLS, indent=2)
     if memory:
         system += "\nPersistent user memory:\n" + "\n".join(f"- {x}" for x in memory[-30:])
     if rag_hits:
@@ -175,9 +202,19 @@ def main() -> None:
 
         rag_hits = search(rag_db, user, 2) if rag_db and should_retrieve(user) else []
         system = build_system(memory, rag_hits)
-        messages = [{"role": "system", "content": system}] + history[-10:] + [{"role": "user", "content": user}]
+        messages = [{"role": "system", "content": system}] + history[-4:] + [{"role": "user", "content": user}]
         try:
             answer = chat(args.model, messages)
+            recent_answers = [" ".join(m.get("content", "").lower().split()) for m in history[-8:] if m.get("role") == "assistant"]
+            normalized_answer = " ".join(answer.lower().split())
+            answer_words = set(re.findall(r"[\w']+", normalized_answer))
+
+            def too_similar(previous: str) -> bool:
+                previous_words = set(re.findall(r"[\w']+", previous))
+                return bool(answer_words and previous_words) and len(answer_words & previous_words) / max(1, min(len(answer_words), len(previous_words))) > 0.68
+
+            if len(answer) > 20 and any(normalized_answer == previous or too_similar(previous) for previous in recent_answers):
+                answer = chat(args.model, messages, temperature=0.9)
             call = extract_tool_call(answer)
             if call:
                 print(f"tool?> {json.dumps(call, ensure_ascii=False)}")
