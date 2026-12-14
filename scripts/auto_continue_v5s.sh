@@ -20,15 +20,21 @@ if [ -x deps/ollama/bin/ollama ]; then
   deps/ollama/bin/ollama stop chan1-v4s >/dev/null 2>&1 || true
 fi
 
-if [ ! -f data/processed/continuation_train_v5b.jsonl ]; then
-  echo 'v5b continuation data missing; not starting v5s' >> data/processed/finish_v4s.log
+TRAIN_DATA=data/processed/continuation_train_v5b.jsonl
+VALIDATION_DATA=data/processed/continuation_validation_v5b.jsonl
+if [ ! -f "$TRAIN_DATA" ]; then
+  TRAIN_DATA=data/processed/continuation_train_v5a.jsonl
+  VALIDATION_DATA=data/processed/continuation_validation_v5a.jsonl
+fi
+if [ ! -f "$TRAIN_DATA" ]; then
+  echo 'v5 continuation data missing; not starting v5s' >> data/processed/finish_v4s.log
   exit 0
 fi
 
 "$PYTHON" -m chanforge.train_qlora \
   --model Qwen/Qwen3-4B-Instruct-2507 \
-  --train data/processed/continuation_train_v5b.jsonl \
-  --validation data/processed/continuation_validation_v5b.jsonl \
+  --train "$TRAIN_DATA" \
+  --validation "$VALIDATION_DATA" \
   --adapter models/chan1-v4s-lora-parent \
   --max-seq-len 1280 \
   --batch-size 1 \
