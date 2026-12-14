@@ -45,6 +45,25 @@ def infer_memory(user: str) -> str | None:
         value = favorite.group(2).strip().rstrip(".!")
         if 2 <= len(category) <= 40 and 1 <= len(value) <= 120:
             return f"user's favorite {category} is {value}"
+    named = re.search(r"^my ([\w -]+?)(?:'s|’s) name is\s+(.+)$", text, re.I)
+    if named:
+        relation = named.group(1).strip().rstrip(".!")
+        value = named.group(2).strip().rstrip(".!")
+        if 2 <= len(relation) <= 40 and 1 <= len(value) <= 120:
+            return f"user's {relation}'s name is {value}"
+    fact_handlers = [
+        (r"^i live in\s+(.+)$", "user lives in "),
+        (r"^i work at\s+(.+)$", "user works at "),
+        (r"^i work on\s+(.+)$", "user works on "),
+        (r"^my timezone is\s+(.+)$", "user's timezone is "),
+        (r"^my birthday is\s+(.+)$", "user's birthday is "),
+    ]
+    for pattern, prefix in fact_handlers:
+        match = re.search(pattern, text, re.I)
+        if match:
+            value = match.group(1).strip().rstrip(".!")
+            if 2 <= len(value) <= 120:
+                return prefix + value
     handlers = [
         (r"^my name is\s+(.+)$", "user's name is "),
         (r"^i\s+(?:really\s+)?(?:like|love)\s+(.+)$", "user likes "),
