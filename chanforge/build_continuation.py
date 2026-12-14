@@ -39,6 +39,7 @@ def main() -> None:
     parser.add_argument("--thread", type=int, default=300)
     parser.add_argument("--openhermes", type=int, default=400)
     parser.add_argument("--glaive", type=int, default=400)
+    parser.add_argument("--tool-negatives", type=int, default=200)
     parser.add_argument("--seed", type=int, default=17)
     args = parser.parse_args()
     rng = random.Random(args.seed)
@@ -58,6 +59,7 @@ def main() -> None:
     selected.extend(sample([row for row in rows if row.get("source") == "4chan_thread"], args.thread, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "openhermes"], args.openhermes, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "glaive_function_calling"], args.glaive, rng))
+    selected.extend(sample([row for row in rows if row.get("source") == "openhermes_tool_negative"], args.tool_negatives, rng))
 
     rng.shuffle(selected)
     train_count = jsonl_write(args.out, selected)

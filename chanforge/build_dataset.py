@@ -536,6 +536,32 @@ def behavior_examples() -> Iterable[dict]:
         yield message_example(system, user, textwrap.dedent(assistant).strip(), "synthetic_code_answer", {"behavior": "direct_code"})
 
 
+def tool_negative_examples(rows: Iterable[dict], limit: int) -> Iterable[dict]:
+    tool_json = json.dumps(TOOLS, indent=2)
+    system = PERSONA + f"\nAvailable tools:\n{tool_json}"
+    candidates = []
+    for row in rows:
+        if row.get("source") != "openhermes" or not row.get("messages"):
+            continue
+        messages = row["messages"]
+        if messages[-1].get("role") != "assistant" or "<tool_call>" in (messages[-1].get("content") or ""):
+            continue
+        user = next((turn.get("content") or "" for turn in reversed(messages[:-1]) if turn.get("role") == "user"), "")
+        assistant = (messages[-1].get("content") or "").strip()
+        if not user or not assistant or len(user) > 700 or len(assistant) > 1200:
+            continue
+        candidates.append((user, assistant, row))
+    random.shuffle(candidates)
+    for user, assistant, row in candidates[:limit]:
+        yield message_example(
+            system,
+            user,
+            assistant,
+            "openhermes_tool_negative",
+            {**row.get("metadata", {}), "behavior": "no_tool_with_tools_available"},
+        )
+
+
 def take_jsonl(path: str | None) -> Iterable[dict]:
     if not path or not Path(path).exists():
         return []
@@ -563,6 +589,7 @@ def main() -> None:
     parser.add_argument("--max-code-examples", type=int, default=10000)
     parser.add_argument("--max-chars", type=int, default=1800)
     parser.add_argument("--max-example-chars", type=int, default=4096, help="Drop examples whose total message text exceeds this length.")
+    parser.add_argument("--tool-negative-examples", type=int, default=250)
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--include-dox-dumps", action="store_true", help="Do not skip high-confidence doxxing dumps; bare emails/IPs/phones are already allowed.")
     args = parser.parse_args()
@@ -612,8 +639,11 @@ def main() -> None:
 
     rows.extend(wiki_rows)
     rows.extend(code_rows)
+    tool_negatives = list(tool_negative_examples(extra_rows, args.tool_negative_examples))
+
     rows.extend(synthetic)
     rows.extend(behavior)
+    rows.extend(tool_negatives)
     rows.extend(extra_rows)
 
     deduped = []
@@ -649,6 +679,7 @@ def main() -> None:
         "code_examples_before_split": len(code_rows),
         "tool_examples_before_split": len(synthetic),
         "behavior_examples_before_split": len(behavior),
+        "tool_negative_examples_before_split": len(tool_negatives),
         "extra_sft_examples_before_split": len(extra_rows),
         "dropped_unsafe": dropped_unsafe,
         "dropped_duplicates": dropped_duplicates,
