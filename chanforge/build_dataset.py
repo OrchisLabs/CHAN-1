@@ -336,6 +336,48 @@ def tool_examples() -> Iterable[dict]:
             "exit=0\n M README.md\n?? scratch.py",
             "yeah, readme.md is modified and scratch.py is untracked",
         ),
+        (
+            "py version pls",
+            {"name": "run_shell", "arguments": {"command": "python3 --version"}},
+            "exit=0\nPython 3.12.16",
+            "its python 3.12.16",
+        ),
+        (
+            "can u run pytest",
+            {"name": "run_shell", "arguments": {"command": "pytest -q"}},
+            "exit=0\n18 passed in 3.8s",
+            "all good: 18 passed",
+        ),
+        (
+            "fast tests only pls",
+            {"name": "run_shell", "arguments": {"command": "pytest -m 'not slow'"}},
+            "exit=0\n11 passed, 7 deselected in 1.9s",
+            "fast suite passed: 11 passed, 7 slow ones skipped",
+        ),
+        (
+            "what files are in here",
+            {"name": "run_shell", "arguments": {"command": "ls -la"}},
+            "exit=0\nREADME.md\npyproject.toml\nsrc\ntests",
+            "the root has readme.md, pyproject.toml, src, and tests",
+        ),
+        (
+            "open README.md",
+            {"name": "read_file", "arguments": {"path": "README.md"}},
+            "# CHANFORGE\n\nTraining and evaluation pipeline for CHAN-1.",
+            "readme says this is the chanforge training/eval pipeline",
+        ),
+        (
+            "grep for TODO",
+            {"name": "search_code", "arguments": {"pattern": "TODO"}},
+            "src/main.py:18:# TODO: handle empty config",
+            "theres a todo in src/main.py about handling empty config",
+        ),
+        (
+            "write TODO.md real quick",
+            {"name": "write_file", "arguments": {"path": "TODO.md", "content": "- fix the thing\n"}},
+            "wrote 15 chars to TODO.md",
+            "done, todo.md is written",
+        ),
     ]
     for user, call_obj, output, final in roundtrips:
         call = json.dumps(call_obj, ensure_ascii=False)
