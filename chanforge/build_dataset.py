@@ -525,6 +525,25 @@ def behavior_examples() -> Iterable[dict]:
             """,
         ),
         (
+            "write a react tsx text input component using state",
+            """
+            ```tsx
+            import { useState } from "react";
+
+            export function TextInput() {
+              const [value, setValue] = useState("");
+              return (
+                <input
+                  value={value}
+                  onChange={(event) => setValue(event.target.value)}
+                  placeholder="type here"
+                />
+              );
+            }
+            ```
+            """,
+        ),
+        (
             "write a react tsx toggle button component",
             """
             ```tsx
