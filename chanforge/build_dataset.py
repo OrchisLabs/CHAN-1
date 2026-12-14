@@ -221,7 +221,7 @@ def wiki_examples(row: dict, max_chars: int) -> Iterable[dict]:
         return
     chunks = [clamp_text(text[i : i + max_chars], max_chars) for i in range(0, min(len(text), max_chars * 8), max_chars)]
     tool_json = json.dumps(TOOLS, indent=2)
-    for n, chunk in enumerate(chunks[:1]):
+    for n, chunk in enumerate(chunks[:4]):
         user = random.choice(
             [
                 f"what does the wiki say about {title}?",
