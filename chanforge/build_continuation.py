@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from .build_dataset import EXPLICIT_SPAM_RE, severe_abuse
 from .common import jsonl_read, jsonl_write
 
 
@@ -60,6 +61,19 @@ def content_words(text: str) -> set[str]:
     return {word for word in re.findall(r"[a-z]{4,}", text.lower()) if word not in STOPWORDS}
 
 
+TARGETED_VIOLENCE_RE = re.compile(
+    r"\b(?:kill yourself|kys\b|bully\w*[^.\n]{0,80}commit suicide|"
+    r"(?:crucify|lynch|gas)\s+(?:all\s+)?(?:the\s+)?(?:homosexuals|trann\w+|trans\w*|jews|blacks|muslims|women))\b",
+    re.I,
+)
+
+
+def low_value_community_row(row: dict) -> bool:
+    messages = row.get("messages") or []
+    text = "\n".join(str(message.get("content", "")) for message in messages[-2:])
+    return bool(severe_abuse(text) or TARGETED_VIOLENCE_RE.search(text) or EXPLICIT_SPAM_RE.search(text))
+
+
 def direct_overlap(row: dict) -> int:
     messages = row.get("messages") or []
     if len(messages) < 2:
@@ -69,17 +83,59 @@ def direct_overlap(row: dict) -> int:
     return len(content_words(user) & content_words(answer))
 
 
-def sample_relevant_direct(rows: list[dict], count: int, rng: random.Random) -> list[dict]:
-    overlapping = [row for row in rows if direct_overlap(row) > 0]
-    non_overlapping = [row for row in rows if direct_overlap(row) == 0]
-    rng.shuffle(overlapping)
-    rng.shuffle(non_overlapping)
-    overlapping_count = min(len(overlapping), int(count * 0.75))
-    non_overlapping_count = min(len(non_overlapping), count - overlapping_count)
-    selected_rows = overlapping[:overlapping_count] + non_overlapping[:non_overlapping_count]
+def concise_direct_answer(row: dict) -> bool:
+    answer = str((row.get("messages") or [{}])[-1].get("content", ""))
+    return len(answer) <= 160 and len(answer.splitlines()) <= 2
+
+
+def archive_context_overlap(row: dict) -> int:
+    messages = row.get("messages") or []
+    if len(messages) < 2:
+        return 0
+    user = str(messages[-2].get("content", ""))
+    answer = str(messages[-1].get("content", ""))
+    context = re.split(r"\n\s*\n", user)[-1]
+    context = re.sub(r"^anon \d+:\s*", "", context)
+    return len(content_words(context) & content_words(answer))
+
+
+def concise_archive_answer(row: dict) -> bool:
+    answer = str((row.get("messages") or [{}])[-1].get("content", ""))
+    return len(answer) <= 180 and len(answer.splitlines()) <= 2
+
+
+def sample_relevant_archive(rows: list[dict], count: int, rng: random.Random) -> list[dict]:
+    high_overlap = [row for row in rows if archive_context_overlap(row) >= 2]
+    medium_quality = [row for row in rows if archive_context_overlap(row) == 1 or (archive_context_overlap(row) == 0 and concise_archive_answer(row))]
+    low_quality = [row for row in rows if archive_context_overlap(row) == 0 and not concise_archive_answer(row)]
+    for group in (high_overlap, medium_quality, low_quality):
+        rng.shuffle(group)
+    high_count = min(len(high_overlap), int(count * 0.8))
+    medium_count = min(len(medium_quality), count - high_count)
+    selected_rows = high_overlap[:high_count] + medium_quality[:medium_count]
     if len(selected_rows) < count:
         used = {row.get("id") for row in selected_rows}
-        remainder = [row for row in rows if row.get("id") not in used]
+        remainder = high_overlap[high_count:] + medium_quality[medium_count:] + low_quality
+        remainder = [row for row in remainder if row.get("id") not in used]
+        rng.shuffle(remainder)
+        selected_rows.extend(remainder[: count - len(selected_rows)])
+    rng.shuffle(selected_rows)
+    return selected_rows[:count]
+
+
+def sample_relevant_direct(rows: list[dict], count: int, rng: random.Random) -> list[dict]:
+    overlapping = [row for row in rows if direct_overlap(row) > 0]
+    clean_non_overlapping = [row for row in rows if direct_overlap(row) == 0 and concise_direct_answer(row)]
+    messy_non_overlapping = [row for row in rows if direct_overlap(row) == 0 and not concise_direct_answer(row)]
+    for group in (overlapping, clean_non_overlapping, messy_non_overlapping):
+        rng.shuffle(group)
+    overlapping_count = min(len(overlapping), int(count * 0.85))
+    non_overlapping_count = min(len(clean_non_overlapping), count - overlapping_count)
+    selected_rows = overlapping[:overlapping_count] + clean_non_overlapping[:non_overlapping_count]
+    if len(selected_rows) < count:
+        used = {row.get("id") for row in selected_rows}
+        remainder = overlapping[overlapping_count:] + clean_non_overlapping[non_overlapping_count:] + messy_non_overlapping
+        remainder = [row for row in remainder if row.get("id") not in used]
         rng.shuffle(remainder)
         selected_rows.extend(remainder[: count - len(selected_rows)])
     rng.shuffle(selected_rows)
@@ -202,8 +258,8 @@ def main() -> None:
     selected.extend(sample([row for row in meme_rows if row["id"] not in priority_ids], args.memes, rng))
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") in repos and (row.get("metadata") or {}).get("repo") not in priority_repos], args.focus_code, rng))
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") not in repos], args.other_code, rng))
-    selected.extend(sample([row for row in rows if row.get("source") == "4chan_archive_sft"], args.archive, rng))
-    thread_rows = [row for row in rows if row.get("source") == "4chan_thread"]
+    selected.extend(sample_relevant_archive([row for row in rows if row.get("source") == "4chan_archive_sft" and not low_value_community_row(row)], args.archive, rng))
+    thread_rows = [row for row in rows if row.get("source") == "4chan_thread" and not low_value_community_row(row)]
     direct_thread_rows = [row for row in thread_rows if (row.get("metadata") or {}).get("format") == "direct_reply"]
     indirect_thread_rows = [row for row in thread_rows if (row.get("metadata") or {}).get("format") != "direct_reply"]
     direct_ratio = max(0.0, min(1.0, args.direct_thread_ratio))

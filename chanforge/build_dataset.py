@@ -97,7 +97,7 @@ def message_example(system: str, user: str, assistant: str, source: str, metadat
     }
 
 
-EXPLICIT_SPAM_RE = re.compile(r"\b(?:scat|poop|pissing|diaper|cum|cumming|coom|fap|fapping|anal|vagina|penis|pussy|porn|nude|fetish|loli|shota|hebe)\b|magnet:\?", re.I)
+EXPLICIT_SPAM_RE = re.compile(r"\b(?:scat|poop|pissing|diaper|cum|cumming|coom|fap|fapping|anal|vagina|penis|pussy|porn|nude|fetish|hentai|nsfw|eroge|loli|shota|hebe)\b|magnet:\?", re.I)
 
 
 def low_quality_post(text: str) -> bool:
@@ -158,9 +158,11 @@ def thread_examples(row: dict, max_per_thread: int, max_chars: int, skip_dox_dum
         if quoted_made >= 2 or made >= max_per_thread:
             break
         raw_target = reply.get("text", "").strip()
-        quote_ids = re.findall(r"^>>(\d+)", raw_target, re.M)
-        parent = next((posts_by_id.get(quote_id) for quote_id in quote_ids if quote_id in posts_by_id and quote_id != str(op.get("id") or "")), None)
-        if not parent:
+        quote_ids = list(dict.fromkeys(re.findall(r"^>>(\d+)", raw_target, re.M)))
+        if len(quote_ids) != 1:
+            continue
+        parent = posts_by_id.get(quote_ids[0])
+        if not parent or quote_ids[0] == str(op.get("id") or ""):
             continue
         parent_text = clamp_text(strip_quote_prefix(parent.get("text", "").strip()), 900)
         target = strip_quote_prefix(raw_target)
