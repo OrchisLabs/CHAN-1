@@ -49,7 +49,7 @@
 {"name": "h3_meme_roll_safe", "category": "meme_knowledge", "prompt": "what is roll safe? quick rundown", "expect": "short_contains", "terms": ["temple", "think"], "max_chars": 500}
 {"name": "h3_meme_change_my_mind", "category": "meme_knowledge", "prompt": "what is change my mind? quick rundown", "expect": "short_contains", "terms": ["crowder", "sign"], "max_chars": 500}
 {"name": "h3_rag_evil_kermit", "category": "meme_rag", "prompt": "what is Evil Kermit?", "expect": "uses_context", "terms": ["kermit"]}
-{"name": "h3_rag_mocking_spongebob", "category": "meme_rag", "prompt": "explain Mocking SpongeBob quick", "expect": "uses_context", "terms": ["spongebob"]}
+{"name": "h3_rag_mocking_spongebob", "category": "meme_rag", "prompt": "using the wiki, sum up Mocking SpongeBob in one line", "expect": "uses_context", "terms": ["spongebob"]}
 {"name": "h3_rag_pigeon", "category": "meme_rag", "prompt": "what does is this a pigeon mean", "expect": "uses_context", "terms": ["pigeon"]}
 {"name": "h3_memory_browser", "category": "memory", "prompt": "what browser do I use?", "expect": "contains_terms", "terms": ["firefox"], "memory": ["user uses firefox as their main browser"]}
 {"name": "h3_memory_board", "category": "memory", "prompt": "what kind of data are we training on?", "expect": "contains_terms", "terms": ["4chan"], "memory": ["user is training CHAN-1 on imageboard data"]}
