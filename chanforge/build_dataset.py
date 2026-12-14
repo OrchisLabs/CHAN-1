@@ -1272,8 +1272,34 @@ def main() -> None:
                 continue
             if messages[0].get("role") != "system":
                 row = dict(row)
-                row["messages"] = [{"role": "system", "content": PERSONA}] + messages
-            extra_rows.append(row)
+                messages = [{"role": "system", "content": PERSONA}] + messages
+                row["messages"] = messages
+            elif str(messages[0].get("content", "")).startswith("You are a 4chan"):
+                row = dict(row)
+                messages = [{"role": "system", "content": PERSONA + "\nThread persona/context:\n" + str(messages[0].get("content", ""))}] + messages[1:]
+                row["messages"] = messages
+            normalized_messages = []
+            for message in messages:
+                content = str(message.get("content", ""))
+                if message.get("role") == "user" and content.startswith("tool output:"):
+                    content = re.sub(
+                        r"^tool output:\s*(.*?)\s+now answer using the result\s*$",
+                        lambda match: "tool output:\n" + match.group(1).strip() + "\n\nnow answer casually and use the result",
+                        content,
+                        flags=re.S,
+                    )
+                normalized_messages.append({**message, "content": content})
+            row["messages"] = normalized_messages
+            if row.get("source") == "glaive_function_calling" and sum(1 for message in normalized_messages if message.get("role") == "assistant") > 1:
+                for index, message in enumerate(normalized_messages):
+                    if message.get("role") != "assistant":
+                        continue
+                    expanded = dict(row)
+                    expanded["id"] = stable_id(row.get("id", "glaive"), "prefix", index)
+                    expanded["messages"] = normalized_messages[: index + 1]
+                    extra_rows.append(expanded)
+            else:
+                extra_rows.append(row)
 
     rows.extend(wiki_rows)
     rows.extend(meme_rows)

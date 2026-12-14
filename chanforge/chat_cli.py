@@ -39,11 +39,19 @@ def infer_memory(user: str) -> str | None:
     if remember:
         value = remember.group(1).strip().rstrip(".!")
         return infer_memory(value) or (value if 3 <= len(value) <= 180 else None)
+    favorite = re.search(r"^my (?:favorite|fav)\s+([\w -]+?)\s+is\s+(.+)$", text, re.I)
+    if favorite:
+        category = favorite.group(1).strip().rstrip(".!")
+        value = favorite.group(2).strip().rstrip(".!")
+        if 2 <= len(category) <= 40 and 1 <= len(value) <= 120:
+            return f"user's favorite {category} is {value}"
     handlers = [
         (r"^my name is\s+(.+)$", "user's name is "),
         (r"^i\s+(?:really\s+)?(?:like|love)\s+(.+)$", "user likes "),
+        (r"^i(?:\s+really\s+am|\s+am|'m|m)\s+into\s+(.+)$", "user likes "),
         (r"^i\s+(?:really\s+)?hate\s+(.+)$", "user dislikes "),
         (r"^i prefer\s+(.+)$", "user prefers "),
+        (r"^i use\s+(.+)$", "user uses "),
         (r"^i(?:'m|m| am)\s+(?:currently\s+)?working on\s+(.+)$", "user is working on "),
     ]
     for pattern, prefix in handlers:
@@ -56,7 +64,13 @@ def infer_memory(user: str) -> str | None:
 
 
 def should_retrieve(user: str) -> bool:
-    lowered = user.lower()
+    lowered = user.lower().strip()
+    if re.fullmatch(r"(hi+|hello|hey+|yo+|sup|whats up|what's up|lol+|lmao+|thanks|thank you|thx|ok|okay|cool|nice|true|good morning|good night|gn|gm)[!.\s]*", lowered):
+        return False
+    if re.search(r"\b(remember|my name|my favorite|about me|what am i|what do i like|what do you know about me)\b", lowered):
+        return False
+    if infer_memory(user):
+        return False
     if re.search(r"\b(write|code|debug|fix|compile|implement|function|script|typescript|tsx|javascript|html|css|rust|swift|pebble c)\b", lowered):
         return False
     if len(lowered.split()) <= 5:
