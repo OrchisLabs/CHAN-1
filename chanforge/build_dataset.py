@@ -1275,8 +1275,21 @@ def main() -> None:
                 continue
             seen_meme_urls.add(url)
             source_meme_rows.append(row)
-    random.shuffle(source_meme_rows)
-    for row in source_meme_rows:
+    priority_meme_terms = {
+        "navy seal copypasta", "lenny face", "forever alone", "rules of the internet",
+        "overly attached girlfriend", "doge", "loss", "rickroll", "trollface", "wojak",
+        "pepe the frog", "gigachad", "frutiger aero", "black cat clapping",
+        "tra la la spongebob", "huss",
+    }
+
+    def priority_meme_source(row: dict) -> bool:
+        title = (row.get("title") or "").lower()
+        return any(term in title for term in priority_meme_terms)
+
+    priority_meme_rows = [row for row in source_meme_rows if priority_meme_source(row)]
+    remaining_meme_rows = [row for row in source_meme_rows if not priority_meme_source(row)]
+    random.shuffle(remaining_meme_rows)
+    for row in priority_meme_rows + remaining_meme_rows:
         meme_rows.extend(meme_examples(row, args.max_chars))
         if len(meme_rows) >= args.max_meme_examples:
             break
