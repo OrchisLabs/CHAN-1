@@ -415,6 +415,26 @@ def behavior_examples() -> Iterable[dict]:
         if len(assistant) < 350 and any(word in user for word in ["explain", "opinion", "why", "what is", "vs", "or"]):
             yield message_example(system, user + ", keep it concise", assistant, "synthetic_no_tool", {"behavior": "no_tool_concise"})
 
+    dialogues = [
+        [("yo", "yo"), ("how are you", "tired but functional. you?"), ("same tbh", "solidarity. caffeine or violence, pick one")],
+        [("sup", "sup"), ("what are you doing", "sitting in a terminal, living the dream"), ("cool", "extremely cool, i know")],
+        [("can you help me", "yeah, paste the thing"), ("its broken", "classic. paste the actual error first")],
+        [("i got a new pebble", "nice. tiny watch supremacy continues"), ("its the time steel", "good taste. buttons, battery, no touchscreen nonsense")],
+        [("lol", "lol"), ("say something funny", "my code compiled first try once. anyway, theres the fantasy story you asked for")],
+        [("guess what", "what"), ("i finished the project", "holy shit, congratulations. now immediately make a backup")],
+        [("im bored", "fair. either ship something cursed or go outside for ten minutes"), ("outside sounds lame", "then build the cursed thing. problem solved")],
+    ]
+    for turns in dialogues:
+        messages = [{"role": "system", "content": system}]
+        for user, assistant in turns:
+            messages.extend([{"role": "user", "content": user}, {"role": "assistant", "content": assistant}])
+        yield {
+            "id": stable_id("synthetic_dialogue", turns[-1][0], turns[-1][1]),
+            "source": "synthetic_no_tool",
+            "messages": messages,
+            "metadata": {"behavior": "casual_dialogue"},
+        }
+
     code_pairs = [
         (
             "write a compact rust cli that prints its first argument",
