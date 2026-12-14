@@ -575,7 +575,7 @@ def behavior_examples() -> Iterable[dict]:
             """,
         ),
         (
-            "write a tiny pebble c app that updates every minute",
+            "write a tiny pebble c watchface that shows the time",
             """
             ```c
             #include <pebble.h>
