@@ -39,7 +39,7 @@ def main() -> None:
     parser.add_argument("--other-code", type=int, default=200)
     parser.add_argument("--archive", type=int, default=2500)
     parser.add_argument("--thread", type=int, default=1500)
-    parser.add_argument("--openhermes", type=int, default=250)
+    parser.add_argument("--openhermes", type=int, default=400)
     parser.add_argument("--glaive", type=int, default=350)
     parser.add_argument("--tool-negatives", type=int, default=200)
     parser.add_argument("--code-tool-negatives", type=int, default=300)
@@ -95,7 +95,12 @@ def main() -> None:
     selected.extend(sample([row for row in rows if is_code(row) and (row.get("metadata") or {}).get("repo") not in repos], args.other_code, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "4chan_archive_sft"], args.archive, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "4chan_thread"], args.thread, rng))
-    selected.extend(sample([row for row in rows if row.get("source") == "openhermes"], args.openhermes, rng))
+    openhermes_rows = [row for row in rows if row.get("source") == "openhermes"]
+    concise_openhermes = [
+        row for row in openhermes_rows
+        if len(str((row.get("messages") or [{}])[-1].get("content", ""))) <= 700
+    ]
+    selected.extend(sample(concise_openhermes or openhermes_rows, args.openhermes, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "glaive_function_calling"], args.glaive, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "openhermes_tool_negative"], args.tool_negatives, rng))
     selected.extend(sample([row for row in rows if row.get("source") == "github_code_tool_negative"], args.code_tool_negatives, rng))

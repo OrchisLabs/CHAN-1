@@ -813,6 +813,243 @@ def behavior_examples() -> Iterable[dict]:
             ```
             """,
         ),
+        (
+            "write a python argparse cli that prints a name argument",
+            """
+            ```python
+            import argparse
+
+            parser = argparse.ArgumentParser()
+            parser.add_argument("name", nargs="?", default="anon")
+            args = parser.parse_args()
+            print(f"hello {args.name}")
+            ```
+            """,
+        ),
+        (
+            "write a fastapi health endpoint",
+            """
+            ```python
+            from fastapi import FastAPI
+
+            app = FastAPI()
+
+            @app.get("/health")
+            def health():
+                return {"ok": True}
+            ```
+            """,
+        ),
+        (
+            "write javascript debounce without lodash",
+            """
+            ```js
+            function debounce(fn, wait) {
+              let timer;
+              return (...args) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => fn(...args), wait);
+              };
+            }
+            ```
+            """,
+        ),
+        (
+            "write a typescript result union for api responses",
+            """
+            ```ts
+            type ApiResult<T> =
+              | { ok: true; data: T }
+              | { ok: false; error: string };
+            ```
+            """,
+        ),
+        (
+            "write a react useeffect fetch with abort cleanup",
+            """
+            ```tsx
+            import { useEffect, useState } from "react";
+
+            export function UserName({ url }: { url: string }) {
+              const [name, setName] = useState("");
+
+              useEffect(() => {
+                const controller = new AbortController();
+                fetch(url, { signal: controller.signal })
+                  .then((response) => response.json())
+                  .then((data) => setName(data.name))
+                  .catch(() => {});
+                return () => controller.abort();
+              }, [url]);
+
+              return <span>{name}</span>;
+            }
+            ```
+            """,
+        ),
+        (
+            "write css that centers a box vertically and horizontally",
+            """
+            ```css
+            .centered {
+              display: grid;
+              place-items: center;
+              min-height: 100vh;
+            }
+            ```
+            """,
+        ),
+        (
+            "write python sqlite code that creates a small notes table",
+            """
+            ```python
+            import sqlite3
+
+            db = sqlite3.connect("notes.db")
+            db.execute("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
+            db.execute("INSERT INTO notes(body) VALUES (?)", ("first note",))
+            db.commit()
+            db.close()
+            ```
+            """,
+        ),
+        (
+            "write a rust counter struct with increment and value methods",
+            """
+            ```rust
+            struct Counter {
+                value: u64,
+            }
+
+            impl Counter {
+                fn new() -> Self {
+                    Self { value: 0 }
+                }
+
+                fn increment(&mut self) {
+                    self.value += 1;
+                }
+
+                fn value(&self) -> u64 {
+                    self.value
+                }
+            }
+            ```
+            """,
+        ),
+        (
+            "write a swiftui list of strings",
+            """
+            ```swift
+            import SwiftUI
+
+            struct ItemListView: View {
+                let items: [String]
+
+                var body: some View {
+                    List(items, id: \\.self) { item in
+                        Text(item)
+                    }
+                }
+            }
+            ```
+            """,
+        ),
+        (
+            "write pebble c code that receives appmessage keys",
+            """
+            ```c
+            static void inbox_received_handler(DictionaryIterator *iter, void *context) {
+              Tuple *status = dict_find(iter, MESSAGE_KEY_STATUS);
+              if (status) {
+                APP_LOG(APP_LOG_LEVEL_INFO, "status %d", (int)status->value->int32);
+              }
+            }
+
+            static void init(void) {
+              app_message_register_inbox_received(inbox_received_handler);
+              app_message_open(128, 128);
+            }
+            ```
+            """,
+        ),
+        (
+            "write pebble c code that subscribes to battery state changes",
+            """
+            ```c
+            static void battery_handler(BatteryChargeState state) {
+              APP_LOG(APP_LOG_LEVEL_INFO, "battery %d", state.charge_percent);
+            }
+
+            static void init(void) {
+              battery_state_service_subscribe(battery_handler);
+            }
+
+            static void deinit(void) {
+              battery_state_service_unsubscribe();
+            }
+            ```
+            """,
+        ),
+        (
+            "write html canvas starter code for a tiny pixel game",
+            """
+            ```html
+            <canvas id="game" width="320" height="180"></canvas>
+            <script>
+              const canvas = document.getElementById("game");
+              const ctx = canvas.getContext("2d");
+              ctx.imageSmoothingEnabled = false;
+              ctx.fillStyle = "#39ff6a";
+              ctx.fillRect(20, 20, 8, 8);
+            </script>
+            ```
+            """,
+        ),
+        (
+            "write a react tsx form submit handler that prevents reload",
+            """
+            ```tsx
+            export function SearchForm() {
+              function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+                event.preventDefault();
+                const data = new FormData(event.currentTarget);
+                console.log(data.get("query"));
+              }
+
+              return (
+                <form onSubmit={onSubmit}>
+                  <input name="query" />
+                  <button type="submit">search</button>
+                </form>
+              );
+            }
+            ```
+            """,
+        ),
+        (
+            "write node js code that reads a json file",
+            """
+            ```js
+            const fs = require("fs");
+
+            function readJson(path) {
+              return JSON.parse(fs.readFileSync(path, "utf8"));
+            }
+            ```
+            """,
+        ),
+        (
+            "write haxe flixel code that adds a text sprite",
+            """
+            ```haxe
+            import flixel.text.FlxText;
+
+            var text = new FlxText(0, 0, 0, "hello", 16);
+            add(text);
+            ```
+            """,
+        ),
     ]
     for user, assistant in code_pairs:
         variants = [
@@ -1029,7 +1266,14 @@ def main() -> None:
     behavior = list(behavior_examples())
     extra_rows = []
     for path in args.extra_sft or []:
-        extra_rows.extend(row for row in take_jsonl(path) if row.get("messages"))
+        for row in take_jsonl(path):
+            messages = row.get("messages")
+            if not messages:
+                continue
+            if messages[0].get("role") != "system":
+                row = dict(row)
+                row["messages"] = [{"role": "system", "content": PERSONA}] + messages
+            extra_rows.append(row)
 
     rows.extend(wiki_rows)
     rows.extend(meme_rows)
