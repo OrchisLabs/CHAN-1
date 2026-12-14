@@ -823,7 +823,7 @@ def main() -> None:
     parser.add_argument("--max-thread-examples", type=int, default=20000)
     parser.add_argument("--max-per-thread", type=int, default=4)
     parser.add_argument("--max-wiki-examples", type=int, default=5000)
-    parser.add_argument("--max-meme-examples", type=int, default=3200)
+    parser.add_argument("--max-meme-examples", type=int, default=4800)
     parser.add_argument("--max-code-examples", type=int, default=30000)
     parser.add_argument("--max-chars", type=int, default=1800)
     parser.add_argument("--max-example-chars", type=int, default=4096, help="Drop examples whose total message text exceeds this length.")
