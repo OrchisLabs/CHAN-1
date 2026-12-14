@@ -28,6 +28,18 @@ python3 -m chanforge.mine_github \
   --max-files-per-repo "${GITHUB_FILES_PER_REPO:-80}" \
   --out data/raw/github_code_extra.jsonl
 
+python3 -m chanforge.mine_github \
+  --query 'topic:pebble stars:<50' \
+  --query 'pebble watchface language:C stars:<50' \
+  --query 'pebble watchapp language:C stars:<50' \
+  --query 'pebble language:JavaScript stars:<50' \
+  --max-repos-per-query "${PEBBLE_REPOS_PER_QUERY:-25}" \
+  --max-files-per-repo "${PEBBLE_FILES_PER_REPO:-35}" \
+  --max-file-chars 16000 \
+  --max-archive-mb 25 \
+  --mode zip \
+  --out data/raw/github_code_pebble.jsonl
+
 if [ -d /home/ubuntu/repos/MusicOS ]; then
   python3 -m chanforge.scan_local_code /home/ubuntu/repos/MusicOS \
     --repo-name HenryTheAddict/MusicOS \

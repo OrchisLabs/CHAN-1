@@ -58,10 +58,9 @@ def download_zip(full_name: str, branch: str, max_bytes: int) -> bytes:
 
 def scan_archive(blob: bytes, repo: dict, max_files: int, max_file_chars: int) -> list[dict]:
     rows = []
+    candidates = []
     with zipfile.ZipFile(io.BytesIO(blob)) as zf:
         for info in zf.infolist():
-            if len(rows) >= max_files:
-                break
             if info.is_dir() or info.file_size > max_file_chars * 4:
                 continue
             parts = Path(info.filename).parts
@@ -69,8 +68,17 @@ def scan_archive(blob: bytes, repo: dict, max_files: int, max_file_chars: int) -
                 continue
             path = str(Path(*parts[1:]))
             ext = Path(path).suffix.lower()
-            if ext not in CODE_EXTENSIONS:
+            if ext not in CODE_EXTENSIONS or Path(path).name in SKIP_FILES:
                 continue
+            priority = 0 if ext in {".py", ".rs", ".swift", ".hx", ".ts", ".tsx", ".js", ".jsx", ".c", ".cpp", ".go", ".lua"} else 1
+            lowered = [part.lower() for part in parts[1:-1]]
+            source_rank = 0 if any(part in {"source", "src", "lib", "app", "packages"} for part in lowered) else 1
+            if "docs" in lowered or "examples" in lowered or path.startswith("."):
+                source_rank += 1
+            candidates.append((source_rank, priority, path, info))
+        candidates.sort(key=lambda item: item[:3])
+        for _, _, path, info in candidates[:max_files]:
+            ext = Path(path).suffix.lower()
             try:
                 text = zf.read(info).decode("utf-8", "replace")
             except Exception:

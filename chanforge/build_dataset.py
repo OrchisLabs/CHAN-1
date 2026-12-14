@@ -307,7 +307,12 @@ def main() -> None:
     wiki_rows = wiki_rows[: args.max_wiki_examples]
 
     code_rows = []
-    code_paths = args.code or ["data/raw/github_code.jsonl", "data/raw/github_code_extra.jsonl", "data/raw/local_musicos_code.jsonl"]
+    code_paths = args.code or [
+        "data/raw/github_code.jsonl",
+        "data/raw/github_code_extra.jsonl",
+        "data/raw/github_code_pebble.jsonl",
+        "data/raw/local_musicos_code.jsonl",
+    ]
     for code_path in code_paths:
         for row in take_jsonl(code_path):
             code_rows.extend(code_examples(row, args.max_chars))
