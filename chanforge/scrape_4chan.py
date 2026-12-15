@@ -74,13 +74,16 @@ def main() -> None:
     parser.add_argument("--max-threads-per-board", type=int, default=10)
     parser.add_argument("--delay", type=float, default=1.05, help="Seconds between thread fetches; keep >=1.")
     parser.add_argument("--include-archive", action="store_true", help="Also fetch board archive IDs when 4chan exposes them; this can mean months of scraping.")
-    parser.add_argument("--skip-file", help="Existing 4chan thread JSONL whose thread IDs should not be fetched again.")
+    parser.add_argument("--skip-file", action="append", help="Existing 4chan thread JSONL whose thread IDs should not be fetched again; may be repeated.")
     parser.add_argument("--after-id-file", help="Existing 4chan thread JSONL; only fetch thread IDs newer than the max ID seen per board in that file.")
+    parser.add_argument("--append", action="store_true", help="Append to the output file instead of replacing it.")
     args = parser.parse_args()
 
     skip_thread_ids = {}
-    if args.skip_file and Path(args.skip_file).exists():
-        with Path(args.skip_file).open(encoding="utf-8") as f:
+    for skip_file in args.skip_file or []:
+        if not Path(skip_file).exists():
+            continue
+        with Path(skip_file).open(encoding="utf-8") as f:
             for line in f:
                 try:
                     row = json.loads(line)
@@ -116,7 +119,7 @@ def main() -> None:
             except RuntimeError as exc:
                 print(f"skipping /{board}/: {exc}", flush=True)
 
-    count = jsonl_write(Path(args.out), rows())
+    count = jsonl_write(Path(args.out), rows(), append=args.append)
     print(f"wrote {count} threads to {args.out}")
 
 

@@ -15,11 +15,11 @@ TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"[ \t]+")
 
 
-def jsonl_write(path: str | Path, rows: Iterable[dict[str, Any]]) -> int:
+def jsonl_write(path: str | Path, rows: Iterable[dict[str, Any]], append: bool = False) -> int:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     count = 0
-    with path.open("w", encoding="utf-8") as f:
+    with path.open("a" if append else "w", encoding="utf-8") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
             count += 1
