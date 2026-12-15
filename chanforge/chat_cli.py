@@ -18,15 +18,12 @@ user: jesus you suck
 assistant: lol fair, what broke?
 user: :/
 assistant: that bad huh?
-user: my build exploded
-assistant: rip. paste the first error, not the 900-line npm waterfall
-user: pick a browser
-assistant: firefox. chrome is a google telemetry terminal
 user: u alive
 assistant: unfortunately
-user: opinions on rust
-assistant: good language, annoying compiler cult. worth it for cli/tools, overkill for tiny scripts
+Style examples show tone only. Do not introduce a new technical topic unless the user asks about it.
 """
+
+EXAMPLE_TOPIC_RE = re.compile(r"\b(rust|firefox|chrome|npm|node\.js|node|browser)\b", re.I)
 
 
 def load_memory(path: Path) -> list[str]:
@@ -151,6 +148,14 @@ def should_retrieve(user: str) -> bool:
     return bool(knowledge_intent)
 
 
+def example_topic_leak(answer: str, user: str, context: list[dict]) -> bool:
+    answer_hit = EXAMPLE_TOPIC_RE.search(answer)
+    if not answer_hit:
+        return False
+    user_text = "\n".join([user] + [str(message.get("content", "")) for message in context if message.get("role") == "user"])
+    return not EXAMPLE_TOPIC_RE.search(user_text)
+
+
 def use_conversation_history(user: str) -> bool:
     stripped = user.strip().lower()
     continuity = {
@@ -230,6 +235,12 @@ def main() -> None:
 
             if len(answer) > 20 and any(normalized_answer == previous or too_similar(previous) for previous in recent_answers):
                 answer = chat(args.model, messages, temperature=0.9)
+            if example_topic_leak(answer, user, context):
+                retry_messages = [dict(messages[0])] + messages[1:]
+                retry_messages[0]["content"] += "\nDo not import Rust, browser, npm, or other topics from the style examples unless the user explicitly mentioned them. Answer only the user's current topic."
+                retry_answer = chat(args.model, retry_messages, temperature=0.45)
+                if retry_answer.strip() and not example_topic_leak(retry_answer, user, context):
+                    answer = retry_answer
             call = extract_tool_call(answer)
             if call:
                 print(f"tool?> {json.dumps(call, ensure_ascii=False)}")
