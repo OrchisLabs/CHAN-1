@@ -105,6 +105,8 @@ python -m chanforge.train_qlora \
 
 ## Data and safety posture
 
+The base model is [`Qwen/Qwen3-4B-Instruct-2507`](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507), distributed under the Apache-2.0 license. Follow the upstream model license and the licenses of any source corpora when redistributing derivatives.
+
 The git repository deliberately excludes training corpora. The project policy is CSAM-only content exclusion, plus ordinary dedupe/coherence quality filtering. Network examples are written for auditing and administering networks the user owns or is authorized to manage, not unauthorized intrusion.
 
 This is a personal experimental model. It can be offensive, wrong, noisy, or overconfident. Do not treat benchmark scores as a safety evaluation.
