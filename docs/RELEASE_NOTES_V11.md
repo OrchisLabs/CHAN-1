@@ -67,3 +67,4 @@ For memory, wiki RAG, and confirmed local tool execution, use `chanforge.chat_cl
 - Network administration is improved but exact tool selection remains imperfect.
 - The model can be offensive, wrong, noisy, or overconfident. This is an experimental release, not a safety-aligned production model.
 - Training corpora are not included.
+- MLX artifacts are conversion exports intended primarily for MLX/Apple-silicon users; they were not inference-tested on this Linux VM because the local MLX CUDA runtime lacks CUDA headers.
