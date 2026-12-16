@@ -1,0 +1,60 @@
+{
+  "model": "chan1-v11",
+  "timestamp": 1797403471,
+  "total": 123,
+  "passed": 108,
+  "categories": {
+    "casual_style": {
+      "total": 16,
+      "passed": 16
+    },
+    "code_generation": {
+      "total": 25,
+      "passed": 21
+    },
+    "imageboard_casual": {
+      "total": 6,
+      "passed": 5
+    },
+    "instruction_following": {
+      "total": 13,
+      "passed": 11
+    },
+    "meme_knowledge": {
+      "total": 8,
+      "passed": 4
+    },
+    "meme_rag": {
+      "total": 4,
+      "passed": 3
+    },
+    "memory": {
+      "total": 5,
+      "passed": 5
+    },
+    "pebble_code": {
+      "total": 5,
+      "passed": 5
+    },
+    "smalltalk": {
+      "total": 6,
+      "passed": 6
+    },
+    "tool_call": {
+      "total": 10,
+      "passed": 9
+    },
+    "tool_choice": {
+      "total": 10,
+      "passed": 10
+    },
+    "tool_roundtrip": {
+      "total": 5,
+      "passed": 3
+    },
+    "wiki_rag": {
+      "total": 10,
+      "passed": 10
+    }
+  }
+}

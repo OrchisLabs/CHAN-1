@@ -1,12 +1,13 @@
 .venv/
 __pycache__/
 *.pyc
-data/raw/
-data/processed/
-data/memory.json
+.pytest_cache/
+data/
 models/
 deps/
+deliverables/
 Modelfile
 *.gguf
 blueprint-plan.md
-Modelfile.*
+/Modelfile.*
+release-assets/

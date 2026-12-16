@@ -1,0 +1,16 @@
+{
+  "model": "chan1-v11s",
+  "timestamp": 1797404141,
+  "total": 10,
+  "passed": 6,
+  "categories": {
+    "network_behavior": {
+      "total": 2,
+      "passed": 1
+    },
+    "network_tool": {
+      "total": 8,
+      "passed": 5
+    }
+  }
+}

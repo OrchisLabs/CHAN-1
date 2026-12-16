@@ -1,0 +1,48 @@
+{
+  "model": "chan1-v11",
+  "timestamp": 1797403682,
+  "total": 57,
+  "passed": 43,
+  "categories": {
+    "casual_style": {
+      "total": 8,
+      "passed": 8
+    },
+    "code_generation": {
+      "total": 8,
+      "passed": 5
+    },
+    "instruction_following": {
+      "total": 8,
+      "passed": 7
+    },
+    "meme_knowledge": {
+      "total": 8,
+      "passed": 2
+    },
+    "meme_rag": {
+      "total": 3,
+      "passed": 3
+    },
+    "memory": {
+      "total": 4,
+      "passed": 3
+    },
+    "pebble_code": {
+      "total": 2,
+      "passed": 2
+    },
+    "tool_call": {
+      "total": 6,
+      "passed": 5
+    },
+    "tool_choice": {
+      "total": 5,
+      "passed": 5
+    },
+    "tool_roundtrip": {
+      "total": 5,
+      "passed": 3
+    }
+  }
+}

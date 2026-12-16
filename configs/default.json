@@ -41,7 +41,7 @@
   },
   "dataset_policy": {
     "allowed": "profanity, offensive wording, casual imageboard cadence, bare IPs/emails in context, public wiki lore, licensed/public source code",
-    "filtered": "child sexual/abuse material, high-confidence doxxing dumps, explicit terror instructions",
-    "implementation": "simple regex heuristics in chanforge/build_dataset.py; tune before any release"
+    "filtered": "child sexual/abuse material only; quality filtering still removes duplicates and incoherent rows",
+    "implementation": "CSAM-focused regex/context heuristics in chanforge/build_dataset.py; tune before any release"
   }
 }

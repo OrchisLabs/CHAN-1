@@ -18,5 +18,6 @@ PYTHON=deps/llama-venv/bin/python
 "$PYTHON" deps/llama.cpp/convert_hf_to_gguf.py "$MERGED" --outfile "$F16" --outtype f16
 cmake -S deps/llama.cpp -B deps/llama.cpp/build -DGGML_NATIVE=OFF
 cmake --build deps/llama.cpp/build --target llama-quantize -j"$(nproc)"
-deps/llama.cpp/build/bin/llama-quantize "$F16" "$OUT" q4_K_M
+QUANT_TYPE="${QUANT_TYPE:-q4_K_M}"
+deps/llama.cpp/build/bin/llama-quantize "$F16" "$OUT" "$QUANT_TYPE"
 echo "wrote $OUT"
