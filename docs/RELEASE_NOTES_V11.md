@@ -22,7 +22,7 @@ CHAN-1 is an experimental Qwen3-4B fine-tune focused on casual imageboard-style 
 ## Assets
 
 - `chan1-v11-final-q4_k_m.gguf.part-*` — recommended GGUF quality/size tradeoff. GitHub assets are limited to 2 GB, so concatenate the parts before use.
-- `chan1-v11-final-q3_k_s.gguf` — smaller single-file GGUF with lower quality.
+- `chan1-v11-final-q3_k_s.gguf` — smaller single-file GGUF with lower quality; use `Modelfile.chan1-v11-final-q3` with this variant.
 - `chan1-v11-final-mlx-4bit.tar.zst.part-*` — MLX 4-bit export, split for the same asset-size limit.
 - `chan1-v11-final-mlx-3bit.tar.zst` — smaller single-file MLX export.
 - `chan1-v11-final-lora.tar.gz` — final LoRA adapter.
